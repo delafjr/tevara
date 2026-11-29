@@ -1289,6 +1289,34 @@ Route::middleware('auth.api')->group(function () {
         })->whereNumber('proposal')->name('maintenance.report');
 
         Route::post('/maintenance/{proposal}/extend', function (Request $request, ApiService $api, int $proposal) {
+            // Handle Module Addition Request
+            if ($request->has('is_module_request')) {
+                $validated = $request->validate([
+                    'module_title' => ['required', 'string', 'max:255'],
+                    'module_desc'  => ['required', 'string', 'max:2000'],
+                    'module_cost'  => ['required', 'numeric', 'min:0'],
+                ]);
+
+                try {
+                    $response = $api->post("proposals/{$proposal}/modules", [
+                        'title'          => $validated['module_title'],
+                        'description'    => $validated['module_desc'],
+                        'estimated_cost' => $validated['module_cost'],
+                    ]);
+
+                    if ($response->successful()) {
+                        return redirect()
+                            ->route('klien.maintenance.detail', $proposal)
+                            ->with('success', 'Pengajuan modul tambahan berhasil dikirim. Menunggu persetujuan Pengurus TeFa.');
+                    }
+
+                    return back()->withInput()->with('error', $response->json('message') ?? 'Gagal mengajukan modul tambahan.');
+                } catch (\Throwable $e) {
+                    return back()->withInput()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
+                }
+            }
+
+            // Existing Extension Request Logic
             $validated = $request->validate([
                 'type'   => ['required', 'in:warranty,maintenance'],
                 'months' => ['required', 'integer', 'in:1,3,6,12,24,36'],
