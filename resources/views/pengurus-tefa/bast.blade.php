@@ -94,7 +94,29 @@
                                         <p class="mt-1 font-mono text-[11px] text-slate-400">{{ $projectCode }}</p>
                                     </td>
                                     <td class="px-3 py-4 text-xs text-slate-600">{{ $project['client_name'] ?? '—' }}</td>
-                                    <td class="px-3 py-4 text-xs text-slate-600">{{ $project['latest_uat_result'] ?? 'Belum ada hasil' }}</td>
+                                    @php
+                                        $uatRes = $project['latest_uat_result'] ?? null;
+                                        $uatResLabel = [
+                                            'PASSED' => 'Lulus',
+                                            'PARTIAL' => 'Sebagian',
+                                            'FAILED' => 'Perlu Perbaikan',
+                                        ][$uatRes] ?? ($uatRes ?? 'Belum ada');
+                                    @endphp
+                                    <td class="px-3 py-4 text-xs">
+                                        @if($uatRes === 'PASSED')
+                                            <span class="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                                Lulus
+                                            </span>
+                                        @elseif($uatRes === 'FAILED')
+                                            <span class="inline-flex items-center gap-1 font-semibold text-rose-600">
+                                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                Perlu Perbaikan
+                                            </span>
+                                        @else
+                                            <span class="text-slate-500">{{ $uatResLabel }}</span>
+                                        @endif
+                                    </td>
                                     <td class="px-3 py-4">
                                         @if($isApproved)
                                             <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">Disetujui PIC</span>
