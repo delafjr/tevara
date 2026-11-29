@@ -982,9 +982,15 @@ Route::middleware('auth.api')->group(function () {
                     return back()->with('error', $response->json('message') ?? 'PDF BAST belum tersedia.');
                 }
 
+                $disposition = $response->header('Content-Disposition');
+                $filename = 'bast-' . $proposal . '.pdf';
+                if ($disposition && preg_match('/filename="?([^"]+)"?/', $disposition, $m)) {
+                    $filename = $m[1];
+                }
+
                 return response($response->body(), 200, [
                     'Content-Type' => $response->header('Content-Type') ?? 'application/pdf',
-                    'Content-Disposition' => $response->header('Content-Disposition') ?? 'attachment; filename="bast-' . $proposal . '.pdf"',
+                    'Content-Disposition' => 'attachment; filename="' . $filename . '"',
                 ]);
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Gagal mengunduh PDF BAST klien: ' . $e->getMessage(), [
@@ -1995,9 +2001,15 @@ Route::middleware('auth.api')->group(function () {
                     return back()->with('error', $response->json('message') ?? 'PDF BAST belum tersedia.');
                 }
 
+                $disposition = $response->header('Content-Disposition');
+                $filename = 'bast-' . $proposal . '.pdf';
+                if ($disposition && preg_match('/filename="?([^"]+)"?/', $disposition, $m)) {
+                    $filename = $m[1];
+                }
+
                 return response($response->body(), 200, [
                     'Content-Type' => $response->header('Content-Type') ?? 'application/pdf',
-                    'Content-Disposition' => $response->header('Content-Disposition') ?? 'attachment; filename="bast-' . $proposal . '.pdf"',
+                    'Content-Disposition' => 'attachment; filename="' . $filename . '"',
                 ]);
             } catch (\Throwable $exception) {
                 \Illuminate\Support\Facades\Log::error('Gagal mengunduh PDF BAST: ' . $exception->getMessage(), [
