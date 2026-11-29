@@ -72,11 +72,13 @@
 <div class="flex min-h-screen" x-data="{
     reportModal: false,
     extModal: false,
+    moduleModal: false,
     extType: 'maintenance',
     extMonths: 6,
     extNotes: '',
     submittingReport: false,
     submittingExt: false,
+    submittingModule: false,
     previewImg: null,
     previewModal: false,
     previewModalUrl: '',
@@ -186,10 +188,11 @@
                             Perpanjang Masa Maintenance
                         </button>
                     @elseif($offeredExt)
-                        <span class="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 text-sm font-semibold px-5 py-2.5 rounded-xl">
-                            <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
-                            Penawaran Harga Maintenance Tersedia (Perlu Tindakan)
-                        </span>
+                        <button @click="extModal = true"
+                            class="inline-flex items-center gap-2 bg-[#0B3B82] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#082d64] transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                            Perpanjang Masa Maintenance
+                        </button>
                     @elseif($waitingPaymentExt)
                         <a href="{{ route('klien.tagihan') }}" class="inline-flex items-center gap-2 bg-purple-50 border border-purple-200 text-purple-700 text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-purple-100 transition">
                             <span class="w-2 h-2 rounded-full bg-purple-500"></span>
@@ -201,6 +204,13 @@
                             Pengajuan Maintenance Menggantung (Menunggu TeFa)
                         </span>
                     @endif
+
+                    {{-- Add New Module --}}
+                    <button @click="moduleModal = true"
+                        class="inline-flex items-center gap-2 bg-emerald-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-emerald-700 shadow-xs transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        Tambah Modul Baru
+                    </button>
                 </div>
             </div>
 
@@ -560,6 +570,57 @@
                             class="flex-1 bg-[#0B3B82] text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-[#082d64] transition disabled:opacity-60">
                         <span x-show="!submittingExt">Ajukan</span>
                         <span x-show="submittingExt">Mengajukan...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- ===== MODAL: Ajukan Tambahan Modul ===== --}}
+    <div x-show="moduleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4"
+         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        <div class="absolute inset-0 bg-black/40" @click="moduleModal = false"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 z-10"
+             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-base font-bold text-slate-800">
+                    Ajukan <span class="text-emerald-600">Modul Tambahan</span>
+                </h3>
+                <button @click="moduleModal = false" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form action="{{ route('klien.maintenance.extend', $p['id'] ?? 0) }}" method="POST" @submit="submittingModule = true">
+                @csrf
+                <input type="hidden" name="is_module_request" value="1">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Modul <span class="text-red-500">*</span></label>
+                        <input type="text" name="module_title" required maxlength="255" placeholder="Contoh: Modul Laporan Ekspor PDF"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Singkat <span class="text-red-500">*</span></label>
+                        <textarea name="module_desc" required rows="3" placeholder="Jelaskan kebutuhan dan fungsi modul tambahan ini..."
+                                  class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Perkiraan Anggaran / Biaya (Rp) <span class="text-red-500">*</span></label>
+                        <input type="number" name="module_cost" required min="0" placeholder="Contoh: 500000"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800 leading-relaxed">
+                        Permohonan modul tambahan akan dikirim ke Pengurus TeFa untuk ditinjau. Jika disetujui, sistem akan ditiadakan kembali ke status aktif dan Anda akan diminta melakukan pembayaran.
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" @click="moduleModal = false"
+                            class="flex-1 border border-slate-200 text-slate-700 text-sm font-semibold py-2.5 rounded-xl hover:bg-slate-50 transition">Batal</button>
+                    <button type="submit" :disabled="submittingModule"
+                            class="flex-1 bg-emerald-600 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-emerald-700 transition disabled:opacity-60">
+                        <span x-show="!submittingModule">Ajukan Modul</span>
+                        <span x-show="submittingModule">Mengirim...</span>
                     </button>
                 </div>
             </form>
