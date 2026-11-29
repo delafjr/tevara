@@ -117,18 +117,10 @@
                                     </a>
                                 </div>
                             @endif
-                            @if(!empty($project['access_email']))
-                                <div class="mt-2 text-xs">
-                                    <span class="text-[11px] font-semibold text-slate-500">Email Login:</span>
-                                    <span class="font-mono font-medium text-slate-800 ml-1">{{ $project['access_email'] }}</span>
-                                </div>
-                            @endif
-                            @if(!empty($project['access_password']))
-                                <div class="mt-1 text-xs">
-                                    <span class="text-[11px] font-semibold text-slate-500">Password / Akses:</span>
-                                    <span class="font-mono font-medium text-slate-800 ml-1">{{ $project['access_password'] }}</span>
-                                </div>
-                            @endif
+                            <div class="mt-2 text-xs text-slate-500">
+                                <span class="text-[11px] font-semibold text-slate-600">Kredensial Akses:</span>
+                                Akun dan kata sandi sistem tercantum di dalam berkas dokumentasi teknis.
+                            </div>
                             <div class="mt-3 pt-2 border-t border-blue-100 flex flex-wrap gap-3">
                                 @if(!empty($project['id']) && !empty($project['documentation_url']))<a href="{{ route('klien.projek-saya.bast.documentation', $project['id']) }}" class="text-xs font-semibold text-blue-700 underline">Unduh dokumentasi API</a>@endif
                                 @if(!empty($project['id']) && (!empty($project['user_manual_file_url']) || !empty($project['user_manual_url'])))

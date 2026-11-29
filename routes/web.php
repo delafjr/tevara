@@ -1928,8 +1928,6 @@ Route::middleware('auth.api')->group(function () {
                 'maintenance_warranty_months' => ['nullable', 'integer', 'min:0'],
                 'maintenance_notes' => ['nullable', 'string'],
                 'repository_url' => ['nullable', 'url', 'max:255'],
-                'access_email' => ['nullable', 'string', 'max:255'],
-                'access_password' => ['nullable', 'string', 'max:255'],
             ];
 
             if ($isSourceCode) {
@@ -1949,6 +1947,10 @@ Route::middleware('auth.api')->group(function () {
             try {
                 $payload = $validated;
                 unset($payload['documentation_file'], $payload['user_manual_file']);
+
+                if (!$isSourceCode) {
+                    $payload['repository_url'] = null;
+                }
 
                 $files = [];
                 if ($request->hasFile('documentation_file')) {
