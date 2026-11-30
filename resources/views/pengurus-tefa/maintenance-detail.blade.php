@@ -16,6 +16,7 @@
     $p       = is_array($proposal ?? null) ? $proposal : [];
     $tickets = is_array($tickets  ?? null) ? $tickets  : [];
     $extReqs = is_array($extReqs  ?? null) ? $extReqs  : [];
+    $modules = is_array($modules  ?? null) ? $modules  : [];
     $error   = $error ?? null;
 
     $today        = Carbon::today();
@@ -40,6 +41,14 @@
     $deliveryType = $p['delivery_type'] ?? 'source_code';
 
     $pendingExtReqs = collect($extReqs)->where('status', 'pending');
+    $pendingModules = collect($modules)->where('status', 'pending');
+
+    $moduleStatusColors = [
+        'pending'         => ['bg' => 'bg-amber-50',   'text' => 'text-amber-700',  'label' => 'Menunggu Review'],
+        'waiting_payment' => ['bg' => 'bg-purple-50',  'text' => 'text-purple-700', 'label' => 'Menunggu Pembayaran Klien'],
+        'approved'        => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-700','label' => 'Disetujui & Dikerjakan'],
+        'rejected'        => ['bg' => 'bg-red-50',     'text' => 'text-red-600',    'label' => 'Ditolak'],
+    ];
 
     $statusColors = [
         'open'        => ['bg' => 'bg-amber-50',   'text' => 'text-amber-700',  'border' => 'border-amber-200',  'label' => 'Terbuka'],
@@ -60,6 +69,10 @@
     extReviewId: null,
     extReviewType: '',
     extReviewMonths: 0,
+    moduleReviewModal: false,
+    moduleReviewId: null,
+    moduleReviewTitle: '',
+    moduleReviewCost: 0,
     submitting: false,
     replyPreviewImg: null,
     previewModal: false,
@@ -74,6 +87,12 @@
         this.extReviewType = type;
         this.extReviewMonths = months;
         this.extReviewModal = true;
+    },
+    openModuleReview(id, title, cost) {
+        this.moduleReviewId = id;
+        this.moduleReviewTitle = title;
+        this.moduleReviewCost = Number(cost) || 0;
+        this.moduleReviewModal = true;
     },
     openImage(url) {
         this.previewModalUrl = url;
@@ -188,6 +207,44 @@
                                     </div>
                                     <button @click="openExtReview({{ $req['id'] }}, '{{ $req['type'] }}', {{ $req['months'] }})"
                                             class="flex-shrink-0 bg-[#0B3B82] text-white text-xs font-semibold px-4 py-2 rounded-xl hover:bg-[#082d64] transition whitespace-nowrap">
+                                        Review
+                                    </button>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    @endif
+
+                    {{-- Pending Module Addition Requests --}}
+                    @if($pendingModules->count() > 0)
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
+                        <h3 class="text-sm font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            Pengajuan Modul Tambahan Baru ({{ $pendingModules->count() }})
+                        </h3>
+                        @foreach($pendingModules as $module)
+                            <div class="bg-white border border-emerald-100 rounded-xl p-4 mb-2 last:mb-0">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800">{{ $module['title'] ?? 'Modul Tambahan' }}</p>
+                                        <p class="text-xs text-slate-500 mt-0.5">
+                                            Diajukan {{ !empty($module['created_at']) ? \Carbon\Carbon::parse($module['created_at'])->translatedFormat('d M Y H:i') : '-' }}
+                                        </p>
+                                        @if(!empty($module['description']))
+                                            <p class="text-xs text-slate-600 mt-1 whitespace-pre-line leading-relaxed">{{ $module['description'] }}</p>
+                                        @endif
+                                        @if(!empty($module['estimated_cost']))
+                                            <p class="text-xs font-bold text-slate-800 mt-1.5">
+                                                Estimasi anggaran klien: Rp {{ number_format((float) $module['estimated_cost'], 0, ',', '.') }}
+                                            </p>
+                                        @endif
+                                    </div>
+                                    <button type="button"
+                                            data-module-id="{{ $module['id'] }}"
+                                            data-module-title="{{ $module['title'] ?? 'Modul Tambahan' }}"
+                                            data-module-cost="{{ (float) ($module['estimated_cost'] ?? 0) }}"
+                                            @click="openModuleReview($el.dataset.moduleId, $el.dataset.moduleTitle, $el.dataset.moduleCost)"
+                                            class="flex-shrink-0 bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-xl hover:bg-emerald-700 transition whitespace-nowrap">
                                         Review
                                     </button>
                                 </div>
@@ -338,6 +395,31 @@
                             </div>
                         @empty
                             <p class="text-xs text-slate-400 text-center py-3">Belum ada riwayat perpanjangan.</p>
+                        @endforelse
+                    </div>
+
+                    {{-- Riwayat modul tambahan --}}
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Riwayat Modul Tambahan</h3>
+                        @forelse($modules as $module)
+                            @php $msc = $moduleStatusColors[$module['status'] ?? 'pending'] ?? $moduleStatusColors['pending']; @endphp
+                            <div class="border border-slate-100 rounded-xl p-3 mb-2 last:mb-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-semibold text-slate-700 truncate">{{ $module['title'] ?? 'Modul' }}</p>
+                                        <p class="text-[11px] text-slate-400">{{ !empty($module['created_at']) ? \Carbon\Carbon::parse($module['created_at'])->translatedFormat('d M Y') : '-' }}</p>
+                                    </div>
+                                    <span class="text-[10px] font-bold {{ $msc['bg'] }} {{ $msc['text'] }} rounded-full px-2 py-0.5 whitespace-nowrap">{{ $msc['label'] }}</span>
+                                </div>
+                                @if(!empty($module['estimated_cost']))
+                                    <p class="text-xs font-bold text-slate-800 mt-1">Rp {{ number_format((float) $module['estimated_cost'], 0, ',', '.') }}</p>
+                                @endif
+                                @if(!empty($module['reviewer_notes']))
+                                    <p class="text-[11px] text-slate-500 mt-1 italic">{{ $module['reviewer_notes'] }}</p>
+                                @endif
+                            </div>
+                        @empty
+                            <p class="text-xs text-slate-400 text-center py-3">Belum ada pengajuan modul tambahan.</p>
                         @endforelse
                     </div>
                 </div>
@@ -510,6 +592,83 @@
                             class="flex-1 bg-[#0B3B82] text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-[#082d64] transition disabled:opacity-60">
                         <span x-show="!submitting">Kirim Penawaran</span>
                         <span x-show="submitting">Mengirim...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- ===== MODAL: Review Modul Tambahan ===== --}}
+    <div x-show="moduleReviewModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4"
+         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        <div class="absolute inset-0 bg-black/40" @click="moduleReviewModal = false"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 z-10"
+             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">Review Modul Tambahan</h3>
+                    <p class="text-xs text-slate-500 mt-0.5" x-text="moduleReviewTitle"></p>
+                </div>
+                <button @click="moduleReviewModal = false" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form :action="`{{ route('pengurus-tefa.maintenance.module.review', [$p['id'] ?? 0, '__ID__']) }}`.replace('__ID__', moduleReviewId)"
+                  method="POST" @submit="submitting = true" x-ref="moduleForm">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="decision" value="approved">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                            Nominal Biaya Modul (Rp) <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs font-bold text-slate-400">Rp</span>
+                            <input type="number" name="price" min="0" step="1000" required
+                                   :value="moduleReviewCost"
+                                   class="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 font-semibold text-slate-800">
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Nilai ini yang akan ditagihkan ke klien (boleh disesuaikan dari estimasi klien).</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">
+                            Catatan / Alasan Penolakan <span class="text-red-500">*</span>
+                        </label>
+                        <textarea name="reviewer_notes" rows="3" x-ref="moduleNotes"
+                                  placeholder="Wajib diisi jika pengajuan ditolak. Bisa juga dipakai sebagai catatan persetujuan..."
+                                  class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 resize-none"></textarea>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800">
+                        <p class="font-semibold text-emerald-900 mb-0.5">Alur Persetujuan:</p>
+                        <p class="text-[11px] leading-relaxed text-emerald-700">
+                            Jika disetujui, sistem menerbitkan tagihan ke klien. Setelah klien membayar & pembayaran diverifikasi, status proyek kembali <strong>Active</strong>, progress turun di bawah 100%, dan PM otomatis dinotifikasi untuk menugaskan mahasiswa.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-5">
+                    <button type="button" @click="moduleReviewModal = false"
+                            class="flex-1 border border-slate-200 text-slate-700 text-sm font-semibold py-2.5 rounded-xl hover:bg-slate-50 transition">Batal</button>
+                    <button type="button" :disabled="submitting"
+                            @click="
+                                if (! $refs.moduleNotes.value.trim()) { alert('Alasan penolakan wajib diisi.'); return; }
+                                $refs.moduleForm.querySelector('[name=decision]').value = 'rejected';
+                                $refs.moduleForm.querySelector('[name=price]').removeAttribute('required');
+                                submitting = true;
+                                $refs.moduleForm.submit();
+                            "
+                            class="flex-1 bg-red-500 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-red-600 transition disabled:opacity-60">
+                        Tolak
+                    </button>
+                    <button type="submit" :disabled="submitting"
+                            class="flex-1 bg-emerald-600 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-emerald-700 transition disabled:opacity-60">
+                        <span x-show="!submitting">Setujui</span>
+                        <span x-show="submitting">Memproses...</span>
                     </button>
                 </div>
             </form>

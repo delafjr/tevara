@@ -507,6 +507,10 @@
                                                     <span class="bg-purple-100 text-purple-700 text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase">
                                                         Maintenance
                                                     </span>
+                                                @elseif(($termin['payment_type'] ?? '') === 'module')
+                                                    <span class="bg-emerald-100 text-emerald-700 text-[9.5px] font-bold px-2 py-0.5 rounded-full uppercase">
+                                                        Modul Baru
+                                                    </span>
                                                 @elseif(!empty($termin['is_urgent']))
                                                     <span class="bg-amber-100 text-amber-900 text-[9.5px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">
                                                         URGENT
@@ -518,7 +522,7 @@
                                             </p>
                                             <p class="mt-2 text-[11px] text-slate-500">
                                                 Invoice: <span class="font-semibold text-slate-700">{{ $termin['invoice_number'] ?? 'Belum diterbitkan' }}</span>
-                                                @if(empty($termin['is_maintenance']))
+                                                @if(empty($termin['is_maintenance']) && ($termin['payment_type'] ?? '') !== 'module')
                                                     <span class="mx-1">•</span> Termin {{ $termin['term_sequence'] ?? ($loop->iteration ?? 1) }}
                                                 @endif
                                             </p>

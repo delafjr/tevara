@@ -449,6 +449,7 @@ Route::middleware('auth.api')->group(function () {
                                 $amount = (float) ($pay['amount'] ?? 0);
                                 $status = strtoupper($pay['status'] ?? 'PENDING');
                                 $isMaintenance = ($pay['payment_type'] ?? '') === 'maintenance';
+                                $isModule = ($pay['payment_type'] ?? '') === 'module';
                                 $proofUrl = $pay['proof_url'] ?? null;
                                 if ($proofUrl && !str_starts_with($proofUrl, 'http')) {
                                     $baseUrl = rtrim(config('services.backend_api.url') ?? env('BACKEND_API_URL', 'http://127.0.0.1:8000/api/v1'), '/');
@@ -466,7 +467,7 @@ Route::middleware('auth.api')->group(function () {
                                     $statusType = 'verified';
                                     $canUpload = false;
                                     $canDownload = true;
-                                    if (!$isMaintenance) {
+                                    if (!$isMaintenance && !$isModule) {
                                         $totalPaid += $amount;
                                     }
                                 } elseif ($status === 'REJECTED') {
@@ -501,8 +502,9 @@ Route::middleware('auth.api')->group(function () {
                                     : (!empty($pay['id'])
                                         ? sprintf('INV/%s/%06d', !empty($pay['created_at']) ? \Carbon\Carbon::parse($pay['created_at'])->format('Y') : date('Y'), (int) $pay['id'])
                                         : 'Belum diterbitkan');
-                                $isMaintenance = ($pay['payment_type'] ?? '') === 'maintenance';
-                                $termName = $isMaintenance ? 'Layanan Maintenance' : ('Termin ' . ($pay['term_sequence'] ?? 1));
+                                $termName = $isMaintenance
+                                    ? 'Layanan Maintenance'
+                                    : ($isModule ? 'Modul Tambahan' : ('Termin ' . ($pay['term_sequence'] ?? 1)));
                                 $termDesc = $pay['description']
                                     ?? ((!empty($pay['verification_notes']) && $status !== 'REJECTED')
                                         ? $pay['verification_notes']
@@ -1214,6 +1216,7 @@ Route::middleware('auth.api')->group(function () {
             $proposalData = [];
             $tickets      = [];
             $extReqs      = [];
+            $modules      = [];
             $error        = null;
 
             try {
@@ -1236,6 +1239,12 @@ Route::middleware('auth.api')->group(function () {
                         $raw = $eRes->json('data') ?? $eRes->json();
                         $extReqs = is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [];
                     }
+
+                    $mRes = $api->get("proposals/{$proposal}/modules");
+                    if ($mRes->successful()) {
+                        $raw = $mRes->json('data') ?? $mRes->json();
+                        $modules = is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [];
+                    }
                 }
             } catch (\Throwable $e) {
                 $error = 'Tidak dapat terhubung ke server backend: ' . $e->getMessage();
@@ -1246,6 +1255,7 @@ Route::middleware('auth.api')->group(function () {
                 'proposal' => $proposalData,
                 'tickets'  => $tickets,
                 'extReqs'  => $extReqs,
+                'modules'  => $modules,
                 'error'    => $error,
             ]);
         })->whereNumber('proposal')->name('maintenance.detail');
@@ -3084,6 +3094,7 @@ Route::middleware('auth.api')->group(function () {
             $proposalData = [];
             $tickets      = [];
             $extReqs      = [];
+            $modules      = [];
             $error        = null;
 
             try {
@@ -3106,6 +3117,12 @@ Route::middleware('auth.api')->group(function () {
                         $raw = $eRes->json('data') ?? $eRes->json();
                         $extReqs = is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [];
                     }
+
+                    $mRes = $api->get("proposals/{$proposal}/modules");
+                    if ($mRes->successful()) {
+                        $raw = $mRes->json('data') ?? $mRes->json();
+                        $modules = is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [];
+                    }
                 }
             } catch (\Throwable $e) {
                 $error = 'Tidak dapat terhubung ke backend: ' . $e->getMessage();
@@ -3116,6 +3133,7 @@ Route::middleware('auth.api')->group(function () {
                 'proposal' => $proposalData,
                 'tickets'  => $tickets,
                 'extReqs'  => $extReqs,
+                'modules'  => $modules,
                 'error'    => $error,
             ]);
         })->whereNumber('proposal')->name('maintenance.detail');
@@ -3186,6 +3204,39 @@ Route::middleware('auth.api')->group(function () {
                 return back()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
             }
         })->whereNumber('proposal')->whereNumber('extReq')->name('maintenance.ext.review');
+
+        // Review pengajuan modul tambahan (setujui -> terbitkan tagihan, atau tolak dengan alasan)
+        Route::patch('/maintenance/{proposal}/modules/{module}/review', function (Request $request, ApiService $api, int $proposal, int $module) {
+            $validated = $request->validate([
+                'decision'       => ['required', 'in:approved,rejected'],
+                'price'          => ['nullable', 'numeric', 'min:0'],
+                'reviewer_notes' => ['required_if:decision,rejected', 'nullable', 'string', 'max:1000'],
+            ], [
+                'reviewer_notes.required_if' => 'Alasan penolakan wajib diisi agar klien mengetahui penyebabnya.',
+            ]);
+
+            try {
+                $response = $api->patch("proposals/{$proposal}/modules/{$module}/review", $validated);
+
+                if ($response->successful()) {
+                    $msg = $validated['decision'] === 'approved'
+                        ? 'Modul tambahan disetujui. Tagihan pembayaran telah diterbitkan untuk klien.'
+                        : 'Pengajuan modul tambahan ditolak. Klien telah dinotifikasi beserta alasannya.';
+                    return redirect()
+                        ->route('pengurus-tefa.maintenance.detail', $proposal)
+                        ->with('success', $msg);
+                }
+
+                $errors = $response->json('errors');
+                if (is_array($errors) && !empty($errors)) {
+                    return back()->withInput()->withErrors($errors);
+                }
+
+                return back()->with('error', $response->json('message') ?? 'Gagal memproses pengajuan modul.');
+            } catch (\Throwable $e) {
+                return back()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
+            }
+        })->whereNumber('proposal')->whereNumber('module')->name('maintenance.module.review');
 
     });
 });
