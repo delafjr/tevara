@@ -979,7 +979,7 @@ Route::middleware('auth.api')->group(function () {
 
         Route::get('/projek-saya/{proposal}/bast/pdf', function (ApiService $api, int $proposal) {
             try {
-                $response = $api->get("proposals/{$proposal}/handover/bast");
+                $response = $api->withToken()->timeout(60)->get("proposals/{$proposal}/handover/bast");
                 if ($response->failed()) {
                     return back()->with('error', $response->json('message') ?? 'PDF BAST belum tersedia.');
                 }
