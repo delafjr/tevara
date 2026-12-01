@@ -6,7 +6,7 @@
     <title>Dashboard Pengurus - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 
 @php
     $user = $user ?? session('user');
@@ -139,7 +139,7 @@
     {{-- ===== MAIN ===== --}}
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
 
-        <main class="flex-1 px-8 py-7 space-y-7">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
             {{-- ── HERO CARD ── --}}
             <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex items-center justify-between gap-6">

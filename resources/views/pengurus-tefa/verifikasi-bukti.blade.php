@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon-32x32.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased min-h-screen">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 
 @php
     $user = $user ?? session('user');
@@ -99,7 +99,7 @@
             <span x-text="toastMessage"></span>
         </div>
 
-        <main class="flex-1 px-8 py-7 space-y-6 pb-20">
+        <main class="flex-1 px-8 py-8 space-y-6 pb-20">
 
             {{-- Breadcrumb Navigation --}}
             <div class="flex items-center justify-between gap-4">
@@ -159,7 +159,7 @@
             @endif
 
             {{-- Hero Header --}}
-            <div class="relative overflow-hidden rounded-3xl bg-white border border-slate-100 shadow-sm px-8 py-6">
+            <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6">
                 <div class="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-r from-white via-[#EAF3FF] to-[#FFF6E0] opacity-60 pointer-events-none"></div>
 
                 <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -197,7 +197,7 @@
                 <div class="lg:col-span-7 space-y-6">
 
                     {{-- Card Berkas Bukti --}}
-                    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                         {{-- Card Header --}}
                         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                             <div class="flex items-center gap-2.5">
@@ -211,7 +211,7 @@
 
                             @if($proofUrl && !$isPdf)
                                 {{-- Image Controls --}}
-                                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1 shadow-2xs">
+                                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-2xl p-1 shadow-2xs">
                                     <button type="button"
                                             @click="zoomIn()"
                                             title="Perbesar"
@@ -309,7 +309,7 @@
                     </div>
 
                     {{-- Panduan SOP Keuangan Box --}}
-                    <div class="bg-gradient-to-br from-blue-50/80 via-white to-amber-50/40 rounded-3xl border border-blue-100 p-6 shadow-xs">
+                    <div class="bg-gradient-to-br from-blue-50/80 via-white to-amber-50/40 rounded-2xl border border-blue-100 p-6 shadow-xs">
                         <div class="flex items-center gap-2.5 mb-3">
                             <div class="w-7 h-7 rounded-lg bg-[#0B3B82] text-white flex items-center justify-center">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -344,7 +344,7 @@
                 <div class="lg:col-span-5 space-y-6">
 
                     {{-- Card Rincian Tagihan & Transaksi Klien --}}
-                    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
                         <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
                             <h2 class="text-sm font-bold text-slate-800">Rincian Transaksi Klien</h2>
                             <span class="text-[10px] font-mono text-slate-400">ID Tagihan #{{ $paymentId }}</span>
@@ -411,7 +411,7 @@
                     </div>
 
                     {{-- Card Formulir Keputusan Verifikasi (F-09) --}}
-                    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-5">
                         <div class="border-b border-slate-100 pb-3">
                             <h2 class="text-sm font-bold text-slate-800">Form Keputusan Verifikasi</h2>
                             <p class="text-[11px] text-slate-400 mt-0.5">Tentukan keputusan akhir verifikasi bukti pembayaran klien.</p>

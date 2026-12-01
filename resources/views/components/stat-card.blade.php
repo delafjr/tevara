@@ -19,7 +19,7 @@
     }
 @endphp
 
-<div {{ $attributes->merge(['class' => 'bg-white rounded-xl px-5 py-5 border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between h-full min-h-[110px]']) }}>
+<div {{ $attributes->merge(['class' => 'bg-white rounded-2xl px-5 py-5 border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between h-full min-h-[110px]']) }}>
     <div class="flex items-center justify-between gap-3 mb-3">
         <p class="text-[11.5px] font-bold tracking-wide uppercase text-slate-500 truncate">{{ $label }}</p>
         <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"

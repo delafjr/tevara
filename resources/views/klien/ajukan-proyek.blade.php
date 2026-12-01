@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 
 @php
     $user = $user ?? session('user', []);
@@ -77,7 +77,7 @@
               class="flex-1 flex flex-col">
             @csrf
 
-            <main class="flex-1 px-8 py-7 flex flex-col">
+            <main class="flex-1 px-8 py-8 flex flex-col">
 
                 {{-- == ( header halaman ) == --}}
                 <header class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex items-center justify-between gap-6">

@@ -57,7 +57,7 @@
     <x-sidebar active="maintenance" />
 
     <div class="flex-1 ml-64 flex flex-col min-h-screen min-w-0">
-        <main class="flex-1 px-8 py-7 space-y-6">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
             {{-- Back --}}
             <div>
@@ -143,7 +143,7 @@
                             Permintaan Perpanjangan Menggantung ({{ $pendingExtReqs->count() }})
                         </h3>
                         @foreach($pendingExtReqs as $req)
-                            <div class="bg-white border border-amber-100 rounded-xl p-4 mb-2 last:mb-0">
+                            <div class="bg-white border border-amber-100 rounded-2xl p-4 mb-2 last:mb-0">
                                 <div class="flex items-center justify-between gap-3">
                                     <div>
                                         <p class="text-sm font-semibold text-slate-800">

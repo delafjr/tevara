@@ -362,7 +362,7 @@
                                     :class="selectedTask?.id === {{ (int) ($task['id'] ?? 0) }}
                                         ? 'border-slate-300 shadow-md border-l-4 border-l-[#2563EB] -translate-y-0.5'
                                         : 'border-slate-200/80 hover:border-slate-300 hover:shadow-xs'"
-                                    class="w-full text-left bg-white rounded-xl border p-4 transition-all duration-150 cursor-pointer relative">
+                                    class="w-full text-left bg-white rounded-2xl border p-4 transition-all duration-150 cursor-pointer relative">
                                 <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $priority['pill'] }}">{{ $priority['label'] }}</span>
                                     <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full {{ $pmStatus['pill'] }}">{{ $pmStatus['label'] }}</span>

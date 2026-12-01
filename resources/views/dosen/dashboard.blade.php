@@ -75,7 +75,7 @@
         <div class="flex flex-col lg:flex-row gap-6 items-start">
 
             {{-- LEFT: Project yang Saya Kelola --}}
-            <div class="flex-1 min-w-0 bg-white rounded-2xl border border-slate-100 shadow-2xs p-6">
+            <div class="flex-1 min-w-0 bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                 <div class="flex items-center justify-between pb-4">
                     <div>
                         <h2 class="font-bold text-[#1E293B] text-[15px]">Project yang Saya Kelola</h2>
@@ -146,7 +146,7 @@
             <div class="w-full lg:w-80 xl:w-[320px] flex-shrink-0 flex flex-col gap-6">
 
                 {{-- Card 1: Distribusi Kategori --}}
-                <div class="bg-white rounded-2xl border border-slate-100 shadow-2xs p-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <div>
                         <h2 class="font-bold text-[#1E293B] text-[15px]">Distribusi Kategori</h2>
                         <p class="text-xs text-[#2563EB] font-medium mt-0.5">Klasifikasi Seluruh Portofolio</p>
@@ -223,7 +223,7 @@
                 </div>
 
                 {{-- Card 2: Status Project --}}
-                <div class="bg-white rounded-2xl border border-slate-100 shadow-2xs p-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <div class="mb-4">
                         <h2 class="font-bold text-[#1E293B] text-[15px]">Status Project</h2>
                         <p class="text-xs text-slate-400 mt-0.5">Distribusi berdasarkan status</p>

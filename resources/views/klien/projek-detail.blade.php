@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon-32x32.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $user = $user ?? session('user', []);
     $proposal = is_array($proposal ?? null) ? $proposal : [];
@@ -147,7 +147,7 @@
                   class="flex-1 flex flex-col">
                 @csrf
 
-                <main class="flex-1 px-8 py-7 flex flex-col space-y-6">
+                <main class="flex-1 px-8 py-8 flex flex-col space-y-6">
 
                     {{-- Breadcrumb --}}
                     <div class="flex items-center justify-between gap-4">
@@ -520,7 +520,7 @@
             </form>
         @else
             {{-- == ( JIKA BUKAN REVISI: TAMPILKAN DETAIL PROJEK READ-ONLY LENGKAP ) == --}}
-            <main class="flex-1 px-8 py-7 space-y-6">
+            <main class="flex-1 px-8 py-8 space-y-6">
 
                 {{-- Breadcrumb --}}
                 <div class="flex items-center justify-between gap-4">

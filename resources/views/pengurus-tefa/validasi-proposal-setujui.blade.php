@@ -6,7 +6,7 @@
     <title>Persetujuan Proposal & Pembentukan Proyek - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $user = $user ?? session('user');
     $proposal = is_array($proposal ?? null) ? $proposal : [];
@@ -43,7 +43,7 @@
 <div class="flex min-h-screen">
     <x-sidebar active="validasi-proposal" />
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
-        <main class="flex-1 px-8 py-7 pb-36 space-y-7"
+        <main class="flex-1 px-8 py-8 pb-36 space-y-6"
               x-data="approvalForm({
                   initialAmount: {{ $initialTotalAmount }},
                   defaultSpk: '{{ $defaultSpkNumber }}',
@@ -587,7 +587,7 @@
                             {{-- Selected PM Card Preview --}}
                             <div>
                                 <template x-if="selectedPm">
-                                    <div class="flex items-center gap-3 bg-white border border-slate-200/90 rounded-xl px-4 py-2.5 shadow-2xs">
+                                    <div class="flex items-center gap-3 bg-white border border-slate-200/90 rounded-2xl px-4 py-2.5 shadow-2xs">
                                         <div class="w-10 h-10 rounded-xl bg-[#0B3B82] text-white font-bold text-xs flex items-center justify-center flex-shrink-0"
                                              x-text="getInitials(selectedPm.name)">
                                         </div>

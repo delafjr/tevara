@@ -26,7 +26,7 @@
 
     {{-- == Konten Utama == --}}
     <div class="flex-1 ml-64 flex flex-col min-h-screen min-w-0">
-        <main class="flex-1 px-8 py-7 space-y-6">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
             {{-- 1. Header Hero Card --}}
             <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex items-center justify-between gap-6">

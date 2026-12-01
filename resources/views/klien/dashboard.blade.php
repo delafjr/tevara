@@ -156,7 +156,7 @@
     {{-- == ( konten utama ) == --}}
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
 
-        <main class="flex-1 px-8 py-7 space-y-7">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
         {{-- == ( hero card : workspace klien ) == --}}
         <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex items-center justify-between gap-6">
@@ -231,7 +231,7 @@
         <div class="flex flex-col lg:flex-row gap-6 items-start">
 
             {{-- == ( tabel proyek saya ) == --}}
-            <div class="flex-1 min-w-0 bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden flex flex-col">
+            <div class="flex-1 min-w-0 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
                 <div class="px-6 py-4.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2">
@@ -374,7 +374,7 @@
             <div class="w-full lg:w-80 xl:w-[320px] flex-shrink-0 flex flex-col gap-6">
 
                 {{-- Card 1: Distribusi Kategori --}}
-                <div class="bg-white rounded-2xl border border-slate-100 shadow-2xs p-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <div>
                         <h2 class="font-bold text-[#1E293B] text-[15px]">Distribusi Kategori</h2>
                         <p class="text-xs text-[#2563EB] font-medium mt-0.5">Klasifikasi Seluruh Portofolio</p>
@@ -414,7 +414,7 @@
                 </div>
 
                 {{-- Card 2: Status Project --}}
-                <div class="bg-white rounded-2xl border border-slate-100 shadow-2xs p-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <div class="mb-4">
                         <h2 class="font-bold text-[#1E293B] text-[15px]">Status Project</h2>
                         <p class="text-xs text-slate-400 mt-0.5">Distribusi berdasarkan status</p>

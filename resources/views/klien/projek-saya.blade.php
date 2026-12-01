@@ -308,7 +308,7 @@
     {{-- == ( konten utama ) == --}}
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
 
-        <main class="flex-1 px-8 py-7 space-y-6">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
             {{-- == ( hero card : judul halaman & deskripsi ) == --}}
             <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex items-center justify-between gap-6">
@@ -686,7 +686,7 @@
                             </h4>
 
                             {{-- Dosen Pembimbing Card --}}
-                            <div class="bg-white rounded-xl border border-blue-100/60 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+                            <div class="bg-white rounded-2xl border border-blue-100/60 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
                                 <div class="flex items-center gap-3.5">
                                     <div class="w-11 h-11 rounded-full bg-[#0E1F40] text-white font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
                                         {{ $proj['dosen']['initials'] }}
@@ -717,7 +717,7 @@
                             {{-- Students Grid (2x2) --}}
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 @foreach($proj['students'] as $stu)
-                                <div class="bg-white rounded-xl border border-blue-100/50 p-3.5 flex items-center gap-3.5 shadow-xs">
+                                <div class="bg-white rounded-2xl border border-blue-100/50 p-3.5 flex items-center gap-3.5 shadow-xs">
                                     <div class="w-8 h-8 rounded-lg bg-[#EAF3FF] text-[#0B3B82] flex items-center justify-center flex-shrink-0">
                                         @if($stu['icon'] === 'code')
                                             {{-- Code / Dev Icon --}}

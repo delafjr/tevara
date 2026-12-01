@@ -6,7 +6,7 @@
     <title>Mahasiswa - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-surface-soft font-sans text-dark-text antialiased min-h-screen">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $user = $user ?? session('user');
     $mahasiswas = is_array($mahasiswas ?? null) ? $mahasiswas : [];
@@ -19,7 +19,7 @@
 <div class="flex min-h-screen">
     <x-sidebar active="mahasiswa" />
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
-        <main class="flex-1 px-8 py-7 space-y-7" x-data="{ searchQuery: '' }">
+        <main class="flex-1 px-8 py-8 space-y-6" x-data="{ searchQuery: '' }">
             <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex items-center justify-between gap-6">
                 <div class="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-r from-white via-[#EAF3FF] to-[#FFF6E0] opacity-60 pointer-events-none"></div>
                 <div class="relative z-10">
@@ -37,7 +37,7 @@
                 <x-stat-card label="Prodi Terdaftar" :value="$studyPrograms->count()" sub="Program studi pada database" color="#6366F1" icon="folder" />
             </section>
 
-            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="font-semibold text-[#1E293B] text-[15px]">Daftar Mahasiswa</p>

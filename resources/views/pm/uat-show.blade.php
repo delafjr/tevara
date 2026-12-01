@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon-32x32.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $uat = is_array($uat ?? null) ? $uat : null;
     $items = $uat['uat_items'] ?? [];
@@ -15,7 +15,7 @@
 @endphp
 <div class="flex min-h-screen">
     <x-sidebar active="project" />
-    <main class="ml-64 flex-1 space-y-6 px-8 py-7">
+    <main class="ml-64 flex-1 space-y-6 px-8 py-8">
         <a href="{{ route('pm.project') }}" class="text-sm font-semibold text-slate-500 hover:text-[#0B3B82]">← Kembali ke proyek</a>
         <section class="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm mt-4">
             <p class="text-xs font-bold uppercase tracking-wide text-[#0B3B82]">Ringkasan UAT · hanya untuk dilihat</p>

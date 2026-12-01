@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon-32x32.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $user = $user ?? session('user', []);
     $proposalId = $proposal['id'] ?? null;
@@ -187,7 +187,7 @@
 
 <div class="flex min-h-screen">
     <x-sidebar active="projek-saya" />
-    <main class="ml-64 flex-1 space-y-6 px-8 py-7">
+    <main class="ml-64 flex-1 space-y-6 px-8 py-8">
 
         {{-- Flash Messages --}}
         @if(session('success'))
@@ -336,7 +336,7 @@
                                     <div class="space-y-4">
                                         @foreach($scenarioItems as $item)
                                             @php $idx = $item['global_index']; @endphp
-                                            <div class="rounded-xl border border-slate-200 bg-white p-4.5 space-y-3 shadow-2xs">
+                                            <div class="rounded-2xl border border-slate-200 bg-white p-4.5 space-y-3 shadow-2xs">
                                                 {{-- Hidden Inputs untuk menjaga relasi bertingkat ke backend --}}
                                                 <input type="hidden" name="items[{{ $idx }}][module_name]" value="{{ $item['module_name'] }}">
                                                 <input type="hidden" name="items[{{ $idx }}][test_category]" value="{{ $item['test_category'] }}">

@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon-32x32.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $proposalId = $proposal['id'] ?? null;
     $uat = is_array($uat ?? null) ? $uat : null;
@@ -19,7 +19,7 @@
 @endphp
 <div class="flex min-h-screen">
     <x-sidebar active="uat" />
-    <main class="ml-64 flex-1 space-y-6 px-8 py-7">
+    <main class="ml-64 flex-1 space-y-6 px-8 py-8">
         @if(session('success'))
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">{{ session('success') }}</div>
         @endif

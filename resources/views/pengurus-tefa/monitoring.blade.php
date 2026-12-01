@@ -6,12 +6,12 @@
     <title>Monitoring - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php $user = $user ?? session('user'); $firstName = explode(' ', $user['name'] ?? 'Pengurus')[0]; @endphp
 <div class="flex min-h-screen">
     <x-sidebar active="monitoring" />
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
-        <main class="flex-1 px-8 py-7 space-y-7">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
             {{-- Hero Card --}}
             <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex items-center justify-between gap-6">
@@ -74,7 +74,7 @@
                         $badgeBg = $prog >= 70 ? 'bg-green-50 text-green-700' : ($prog >= 40 ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700');
                         $dotColor = $prog >= 70 ? '#16A34A' : ($prog >= 40 ? '#0B3B82' : '#F59E0B');
                     @endphp
-                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm px-6 py-5 hover:border-slate-200 hover:shadow-md transition-all"
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm px-6 py-5 hover:border-slate-200 hover:shadow-md transition-all"
                          x-show="filter === 'all' || (filter === 'warning' && {{ $isWarning ? 'true' : 'false' }}) || (filter === 'ontrack' && {{ !$isWarning ? 'true' : 'false' }})">
                         <div class="flex items-start gap-5">
                             <div class="flex-1">
@@ -104,7 +104,7 @@
                         </div>
                     </div>
                     @empty
-                    <div class="bg-white rounded-xl border border-slate-100 p-8 text-center text-slate-400 text-xs">
+                    <div class="bg-white rounded-2xl border border-slate-100 p-8 text-center text-slate-400 text-xs">
                         Tidak ada projek yang sedang berjalan untuk dimonitor.
                     </div>
                     @endforelse
@@ -120,7 +120,7 @@
                     ->sortBy('deadline')
                     ->take(5);
                 @endphp
-                <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <p class="font-semibold text-[#1E293B] text-[15px] mb-4">Target Deadline Terdekat</p>
                     <div class="space-y-3">
                         @forelse($deadlines as $dl)
@@ -155,7 +155,7 @@
                     ])
                     ->values();
                 @endphp
-                <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <p class="font-semibold text-[#1E293B] text-[15px] mb-4">Beban Project Manager</p>
                     <div class="space-y-4">
                         @forelse($pmWorkload as $item)

@@ -6,7 +6,7 @@
     <title>Siapkan BAST - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $project = is_array($project ?? null) ? $project : [];
     $projectCode = $project['project_code'] ?? ('Proposal #' . ($project['id'] ?? '—'));
@@ -17,7 +17,7 @@
 <div class="flex min-h-screen">
     <x-sidebar active="bast" />
     <div class="ml-64 flex min-h-screen flex-1 flex-col">
-        <main class="flex-1 space-y-6 px-8 py-7">
+        <main class="flex-1 space-y-6 px-8 py-8">
             <a href="{{ route('pengurus-tefa.bast') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[#0B3B82]">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
                 Kembali ke Daftar BAST

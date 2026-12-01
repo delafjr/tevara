@@ -6,7 +6,7 @@
     <title>Dosen - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $user = $user ?? session('user');
     $dosens = is_array($dosens ?? null) ? $dosens : [];
@@ -19,7 +19,7 @@
 <div class="flex min-h-screen">
     <x-sidebar active="dosen" />
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
-        <main class="flex-1 px-8 py-7 space-y-7" x-data="{ searchQuery: '' }">
+        <main class="flex-1 px-8 py-8 space-y-6" x-data="{ searchQuery: '' }">
 
             {{-- Hero Card --}}
             <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex items-center justify-between gap-6">
@@ -44,7 +44,7 @@
                 <x-stat-card label="Email Terdaftar" :value="$emails->count()" sub="Email dosen pada database" color="#16A34A" icon="folder" />
             </section>
 
-            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="font-semibold text-[#1E293B] text-[15px]">Daftar Dosen</p>

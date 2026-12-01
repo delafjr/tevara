@@ -6,7 +6,7 @@
     <title>Serah Terima &amp; BAST - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $user = $user ?? session('user');
     $projects = is_array($projects ?? null) ? $projects : [];
@@ -17,7 +17,7 @@
 <div class="flex min-h-screen">
     <x-sidebar active="bast" />
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
-        <main class="flex-1 px-8 py-7 space-y-7" x-data="{ searchQuery: '' }">
+        <main class="flex-1 px-8 py-8 space-y-6" x-data="{ searchQuery: '' }">
             <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex items-center justify-between gap-6">
                 {{-- gradient dekoratif --}}
                 <div class="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-r from-white via-[#EAF3FF] to-[#FFF6E0] opacity-60 pointer-events-none"></div>
@@ -56,7 +56,7 @@
                 <x-stat-card label="Serah Terima Selesai" :value="$completedHandovers" sub="Telah disetujui klien" color="#16A34A" icon="check" />
             </section>
 
-            <section class="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
+            <section class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
                 <div class="flex flex-col gap-3 border-b border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 class="text-[15px] font-semibold text-[#1E293B]">Daftar Proyek</h2>

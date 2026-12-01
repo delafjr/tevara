@@ -6,7 +6,7 @@
     <title>BAST & Serah Terima - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#F4F7FB] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] min-h-screen antialiased">
 <div class="flex min-h-screen">
     <x-sidebar active="bast" />
 

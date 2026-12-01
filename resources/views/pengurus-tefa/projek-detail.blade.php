@@ -6,7 +6,7 @@
     <title>Detail Projek - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $user = $user ?? session('user');
     $proposal = is_array($proposal ?? null) ? $proposal : [];
@@ -85,7 +85,7 @@
 <div class="flex min-h-screen">
     <x-sidebar active="projek" />
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
-        <main class="flex-1 px-8 py-7 pb-32 space-y-6">
+        <main class="flex-1 px-8 py-8 pb-32 space-y-6">
 
             {{-- Breadcrumb --}}
             <div class="flex items-center justify-between gap-4">
@@ -268,7 +268,7 @@
                                             $studentNim = trim((string) ($member['user']['student_profile']['nim'] ?? ''));
                                         @endphp
                                         @if ($memberName)
-                                            <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 bg-white hover:border-slate-200 transition-colors">
+                                            <div class="flex items-center gap-3 p-3 rounded-2xl border border-slate-100 bg-white hover:border-slate-200 transition-colors">
                                                 <div class="w-9 h-9 rounded-xl bg-[#EAF3FF] text-[#0B3B82] flex items-center justify-center text-xs font-bold flex-shrink-0">
                                                     {{ $teamInitials($memberName) ?: 'MH' }}
                                                 </div>
@@ -384,7 +384,7 @@
                                 @if (count($uatItems) > 0)
                                     <div>
                                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Fitur yang Diuji ({{ count($uatItems) }})</h4>
-                                        <div class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden bg-white text-xs">
+                                        <div class="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden bg-white text-xs">
                                             @foreach ($uatItems as $item)
                                                 @php
                                                     $itemRes = strtoupper((string) ($item['result'] ?? ''));

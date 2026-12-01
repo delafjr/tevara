@@ -9,11 +9,11 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-surface-soft font-sans text-dark-text antialiased min-h-screen">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
     <div class="flex min-h-screen">
         <x-sidebar :active="$active" />
         
-        <main class="flex-1 ml-64 min-h-screen flex flex-col px-8 py-8 lg:px-10 lg:py-9">
+        <main class="flex-1 ml-64 min-h-screen flex flex-col px-8 py-8">
             <div class="w-full max-w-[1400px] mx-auto space-y-6">
                 {{ $slot }}
             </div>

@@ -49,7 +49,7 @@
 <div class="flex min-h-screen">
     <x-sidebar active="profile" />
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
-        <main class="flex-1 px-8 py-7 space-y-6">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
             {{-- Flash Messages --}}
             @if (session('success'))
@@ -134,7 +134,7 @@
             </div>
 
             {{-- Multi-Role Overview Card --}}
-            <div class="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm space-y-5">
+            <div class="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm space-y-5">
                 <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2">
@@ -219,7 +219,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
                 {{-- Informasi Akademik / Instansi --}}
-                <div class="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm space-y-5">
+                <div class="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm space-y-5">
                     <div class="border-b border-slate-100 pb-4">
                         <h3 class="text-sm font-bold text-[#1E293B]">Informasi Entitas &amp; Akademik</h3>
                         <p class="mt-0.5 text-xs text-slate-500">Data pelengkap identitas sesuai role yang Anda miliki.</p>
@@ -291,7 +291,7 @@
                 </div>
 
                 {{-- Status & Informasi Keamanan Akun --}}
-                <div class="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm space-y-5 flex flex-col justify-between">
+                <div class="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm space-y-5 flex flex-col justify-between">
                     <div class="space-y-5">
                         <div class="border-b border-slate-100 pb-4">
                             <h3 class="text-sm font-bold text-[#1E293B]">Informasi Sistem &amp; Keamanan</h3>
@@ -330,7 +330,7 @@
             </div>
 
             {{-- Card Ubah Password --}}
-            <div class="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm space-y-6">
+            <div class="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm space-y-6">
                 <div class="border-b border-slate-100 pb-4">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-[#0B3B82]"></span>

@@ -26,7 +26,7 @@
         }
     </style>
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased overflow-x-hidden">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased overflow-x-hidden min-h-screen">
 @php
     $user = $user ?? session('user');
     $firstName = explode(' ', $user['name'] ?? 'Pengurus')[0];
@@ -44,7 +44,7 @@
     <x-sidebar active="keuangan" />
 
     <div class="flex-1 ml-64 flex flex-col min-h-screen min-w-0 overflow-x-hidden">
-        <main class="flex-1 px-8 py-7 space-y-7 min-w-0 overflow-x-hidden">
+        <main class="flex-1 px-8 py-8 space-y-6 min-w-0 overflow-x-hidden">
 
             {{-- Flash Alert Messages --}}
             @if (session('success'))
@@ -195,7 +195,7 @@
             <div class="grid grid-cols-3 gap-6">
 
                 {{-- Grafik Bar Bulanan --}}
-                <div class="col-span-2 bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                <div class="col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <div class="flex items-center justify-between mb-5">
                         <div>
                             <p class="font-semibold text-[#1E293B] text-[15px]">Pemasukan Bulanan</p>
@@ -225,7 +225,7 @@
                 </div>
 
                 {{-- Ringkasan Keuangan --}}
-                <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <p class="font-semibold text-[#1E293B] text-[15px] mb-4">Status Tagihan Proyek</p>
                     <div class="space-y-3">
                         @foreach([
@@ -259,7 +259,7 @@
             </div>
 
             {{-- Tabel Riwayat Transaksi --}}
-            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="font-semibold text-[#1E293B] text-[15px]">Riwayat Transaksi Keuangan</p>

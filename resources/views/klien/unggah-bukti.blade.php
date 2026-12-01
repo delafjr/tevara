@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased min-h-screen">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 
 @php
     $user = $user ?? session('user', []);
@@ -69,7 +69,7 @@
             <span x-text="toastMessage"></span>
         </div>
 
-        <main class="flex-1 px-8 py-7 space-y-6">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
             {{-- Breadcrumb Navigation --}}
             <div class="flex items-center justify-between gap-4">
@@ -159,7 +159,7 @@
                 <div class="lg:col-span-5 space-y-6">
 
                     {{-- Card Ringkasan Proyek --}}
-                    <div class="bg-white rounded-3xl border border-slate-100 shadow-xs p-6 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-xs p-6 space-y-4">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
                             <h3 class="text-sm font-bold text-slate-800">Rincian Tagihan Proyek</h3>
                             <span class="text-[11px] font-bold text-[#0B3B82] bg-blue-50 px-2.5 py-0.5 rounded-md">
@@ -189,7 +189,7 @@
                         </div>
                     </div>
 
-                    <div class="rounded-3xl border border-blue-100 bg-blue-50/60 p-6">
+                    <div class="rounded-2xl border border-blue-100 bg-blue-50/60 p-6">
                         <h3 class="text-sm font-bold text-slate-800">Informasi Pembayaran</h3>
                         <p class="mt-2 text-xs leading-relaxed text-slate-600">
                             Gunakan nomor rekening atau virtual account yang tercantum pada invoice resmi proyek. Pastikan nominal dan nomor invoice sesuai sebelum mengirim bukti pembayaran.
@@ -201,7 +201,7 @@
                     <form method="POST"
                           action="{{ route('klien.tagihan.upload-proof', ['proposal' => $proposal['id'], 'payment' => $payment['id']]) }}"
                           enctype="multipart/form-data"
-                          class="bg-white rounded-3xl border border-slate-100 shadow-xs p-8 space-y-6">
+                          class="bg-white rounded-2xl border border-slate-100 shadow-xs p-8 space-y-6">
                         @csrf
 
                         <div class="border-b border-slate-100 pb-4">
@@ -247,7 +247,7 @@
                             <label class="block text-xs font-bold text-slate-700 mb-2">
                                 Berkas Bukti Transfer (JPG, PNG, atau PDF max 5MB) <span class="text-red-500">*</span>
                             </label>
-                            <div class="relative border-2 border-dashed border-slate-200 hover:border-[#0B3B82] rounded-3xl p-7 text-center bg-[#F8FAFC] transition cursor-pointer group">
+                            <div class="relative border-2 border-dashed border-slate-200 hover:border-[#0B3B82] rounded-2xl p-7 text-center bg-[#F8FAFC] transition cursor-pointer group">
                                 <input type="file"
                                        name="proof"
                                        required

@@ -6,7 +6,7 @@
     <title>Validasi Proposal - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $user = $user ?? session('user');
     $firstName = explode(' ', $user['name'] ?? 'Pengurus')[0];
@@ -62,7 +62,7 @@
 <div class="flex min-h-screen">
     <x-sidebar active="validasi-proposal" />
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
-        <main class="flex-1 px-8 py-7 space-y-7">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
             {{-- Flash Alert --}}
             @if (session('success'))
@@ -125,7 +125,7 @@
                         $category = (string) ($p['category_name'] ?? 'Other');
                         $status = (string) ($p['status'] ?? '-');
                     @endphp
-                    <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden hover:border-slate-200 hover:shadow-md transition-all">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:border-slate-200 hover:shadow-md transition-all">
                         <div class="px-5 py-4 border-b border-slate-100">
                             <div class="flex items-center justify-between gap-3 mb-2.5">
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg {{ $categoryStyle[strtolower($category)] ?? 'bg-slate-100 text-slate-600' }}">{{ $category }}</span>
@@ -173,7 +173,7 @@
                         </div>
                     </div>
                     @empty
-                    <div class="col-span-1 bg-white rounded-xl border border-dashed border-slate-200 px-6 py-12 text-center">
+                    <div class="col-span-1 bg-white rounded-2xl border border-dashed border-slate-200 px-6 py-12 text-center">
                         <p class="text-sm font-semibold text-slate-600">Belum ada proposal yang menunggu validasi</p>
                         <p class="text-xs text-slate-400 mt-1">Proposal baru dari klien akan muncul di sini.</p>
                     </div>

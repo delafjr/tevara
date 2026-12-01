@@ -7,7 +7,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body class="bg-[#F8F9FB] font-['Inter'] text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 
 @php
     $user = $user ?? session('user');
@@ -74,7 +74,7 @@
                 <div class="bg-slate-50/50 rounded-xl p-4 border border-slate-100">
                     <p class="text-xs font-bold text-slate-400 tracking-wider mb-3">TIM PENGEMBANG MAHASISWA & DOSEN PEMBIMBING</p>
                     <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-white p-3 rounded-xl border border-slate-100 flex items-center gap-3">
+                        <div class="bg-white p-3 rounded-2xl border border-slate-100 flex items-center gap-3">
                             <div class="w-8 h-8 rounded-full bg-[#0B3B82] text-white flex items-center justify-center font-bold text-xs">HK</div>
                             <div>
                                 <p class="text-xs font-bold text-[#1E293B]">Dr. Hendra Kusuma, M.T.</p>

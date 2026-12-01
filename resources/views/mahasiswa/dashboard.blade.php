@@ -76,7 +76,7 @@
     </section>
 
     {{-- ===== PROJECT TERBARU TABLE ===== --}}
-    <section class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+    <section class="bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden">
         <div class="px-6 py-5 flex items-center justify-between border-b border-slate-100">
             <div class="flex items-center gap-3">
                 <h2 class="text-lg font-bold text-slate-900 tracking-tight">Project Terbaru</h2>
@@ -168,7 +168,7 @@
                     $diffDays = $dueDate ? now()->startOfDay()->diffInDays($dueDate->startOfDay(), false) : null;
                     $isUrgent = !$isDone && $diffDays !== null && $diffDays <= 3;
                 @endphp
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex items-center justify-between gap-4">
+                <div class="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-4">
                     <div class="flex items-center gap-4 min-w-0">
                         <div class="w-13 h-14 rounded-xl {{ $isDone ? 'bg-emerald-50/70 border border-emerald-200 text-emerald-600' : ($isUrgent ? 'bg-rose-50/70 border border-rose-200 text-rose-600' : 'bg-blue-50/70 border border-blue-200 text-blue-700') }} flex flex-col items-center justify-center flex-shrink-0">
                             <span class="text-lg font-black leading-none">{{ $dueDate ? $dueDate->format('d') : '—' }}</span>
@@ -194,7 +194,7 @@
                     </div>
                 </div>
             @empty
-                <div class="col-span-3 py-6 text-center text-slate-400 text-sm bg-white border border-slate-200/80 rounded-2xl">
+                <div class="col-span-3 py-6 text-center text-slate-400 text-sm bg-white border border-slate-100 rounded-2xl">
                     Belum ada deadline tugas mendatang.
                 </div>
             @endforelse

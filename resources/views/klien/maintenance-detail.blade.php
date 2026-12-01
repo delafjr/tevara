@@ -57,7 +57,7 @@
     <x-sidebar active="maintenance" />
 
     <div class="flex-1 ml-64 flex flex-col min-h-screen min-w-0">
-        <main class="flex-1 px-8 py-7 space-y-6">
+        <main class="flex-1 px-8 py-8 space-y-6">
 
             {{-- Back --}}
             <div>

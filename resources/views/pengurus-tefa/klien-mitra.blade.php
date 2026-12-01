@@ -6,7 +6,7 @@
     <title>Klien & Mitra - Tevara</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
+<body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen">
 @php
     $user = $user ?? session('user');
     $clients = is_array($clients ?? null) ? $clients : [];
@@ -16,7 +16,7 @@
 <div class="flex min-h-screen">
     <x-sidebar active="klien-mitra" />
     <div class="flex-1 ml-64 flex flex-col min-h-screen">
-        <main class="flex-1 px-8 py-7 space-y-7" x-data="{ searchQuery: '' }">
+        <main class="flex-1 px-8 py-8 space-y-6" x-data="{ searchQuery: '' }">
 
             {{-- Hero Card --}}
             <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -71,7 +71,7 @@
                 <x-stat-card label="Kontak PIC" :value="$totalContacts" sub="PIC tercatat di database" color="#16A34A" icon="users" />
             </section>
 
-            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="font-semibold text-[#1E293B] text-[15px]">Daftar Klien & Mitra</p>

@@ -406,7 +406,7 @@
             <span x-text="toastMessage"></span>
         </div>
 
-        <main class="flex-1 px-8 py-7 space-y-6 min-w-0 w-full overflow-hidden">
+        <main class="flex-1 px-8 py-8 space-y-6 min-w-0 w-full overflow-hidden">
 
             {{-- Flash Alert Messages --}}
             @if (session('success'))
