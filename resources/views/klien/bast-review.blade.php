@@ -8,6 +8,7 @@
 </head>
 <body class="bg-[#F8FAFC] font-sans text-[#1E293B] antialiased">
 @php
+    $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
     $project = is_array($project ?? null) ? $project : [];
     $maintenance = is_array($project['maintenance'] ?? null) ? $project['maintenance'] : [];
     $deliverables = is_array($project['handover_deliverables'] ?? null) ? $project['handover_deliverables'] : [];
@@ -67,7 +68,7 @@
         <main class="flex-1 space-y-6 px-8 py-7">
             <!-- Navigasi Kembali -->
             <div class="flex items-center justify-between">
-                <a href="{{ route('klien.projek-saya') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[#0B3B82] transition">
+                <a href="{{ route($routePrefix . '.projek-saya') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[#0B3B82] transition">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
                     Kembali ke Projek Saya
                 </a>
@@ -424,7 +425,7 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('klien.projek-saya.bast.approve', $project['id']) }}" class="mt-6 space-y-5">
+                <form method="POST" action="{{ route($routePrefix . '.projek-saya.bast.approve', $project['id']) }}" class="mt-6 space-y-5">
                     @csrf
                     @method('PATCH')
 
@@ -483,7 +484,7 @@
                             Dokumen resmi BAST bertanda tangan digital akan otomatis di-generate dalam bentuk PDF dan dapat diunduh kapan saja.
                         </p>
                         <div class="flex items-center gap-3">
-                            <a href="{{ route('klien.projek-saya') }}"
+                            <a href="{{ route($routePrefix . '.projek-saya') }}"
                                class="rounded-xl border border-slate-200 px-5 py-2.5 text-center text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
                                 Kembali
                             </a>

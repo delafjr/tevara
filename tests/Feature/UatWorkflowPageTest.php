@@ -110,11 +110,17 @@ class UatWorkflowPageTest extends TestCase
         $this->withSession($this->pengurusSession())
             ->get('/pengurus-tefa/proposals/501/uat')
             ->assertOk()
-            ->assertSee('Pemeriksaan hasil UAT')
+            ->assertSee('UAT · Pemeriksaan Pengujian Penerimaan Pengguna')
             ->assertSee('Unduh laporan')
-            ->assertSee('Jelaskan apa yang perlu diperbaiki.')
+            ->assertSee('Tinjauan dan penerusan tindak lanjut perbaikan kepada mahasiswa dilakukan oleh Project Manager (PM).');
+
+        $this->withSession($this->pmSession())
+            ->get('/pm/proposals/501/uat')
+            ->assertOk()
+            ->assertSee('Buat Task Perbaikan Baru')
+            ->assertSee('Jelaskan apa yang perlu diperbaiki oleh mahasiswa.')
             ->assertSee('Mahasiswa Satu')
-            ->assertSee('Kirim checklist ke mahasiswa');
+            ->assertSee('Kirim &amp; Buat Task Mahasiswa', false);
     }
 
     public function test_pm_can_view_uat_summary_without_client_or_pengurus_actions(): void
@@ -141,10 +147,11 @@ class UatWorkflowPageTest extends TestCase
         $this->withSession($this->pmSession())
             ->get('/pm/proposals/501/uat')
             ->assertOk()
-            ->assertSee('Ringkasan UAT · hanya untuk dilihat')
+            ->assertSee('UAT · Ringkasan Pengujian Penerimaan Pengguna')
             ->assertSee('Portal Mitra')
             ->assertSee('Masuk menggunakan akun terdaftar.')
-            ->assertDontSee('Kirim checklist ke mahasiswa')
+            ->assertSee('Hasil pemeriksaan telah disetujui. Saat ini menunggu pengesahan (sign-off) resmi dari pihak Klien.')
+            ->assertDontSee('Buat Task Perbaikan Baru')
             ->assertDontSee('Sahkan hasil UAT');
     }
 }

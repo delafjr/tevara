@@ -152,10 +152,30 @@
         }
 
         if ($currentRole === 'jurusan') {
+            if (str_starts_with($type, 'maintenance.')) {
+                return $propId
+                    ? route('jurusan.maintenance.detail', $propId)
+                    : route('jurusan.maintenance');
+            }
+            if (str_starts_with($type, 'uat.')) {
+                return $propId
+                    ? route('jurusan.projek-saya.uat', $propId)
+                    : route('jurusan.projek-saya');
+            }
+            if (str_starts_with($type, 'handover.')) {
+                return $propId
+                    ? route('jurusan.projek-saya.bast.review', $propId)
+                    : route('jurusan.projek-saya');
+            }
             if (str_starts_with($type, 'payment.')) {
                 return route('jurusan.tagihan');
             }
-            return route('jurusan.projek-saya');
+            if (str_starts_with($type, 'proposal.')) {
+                return $propId
+                    ? route('jurusan.projek-saya.detail', $propId)
+                    : route('jurusan.projek-saya');
+            }
+            return $propId ? route('jurusan.projek-saya.detail', $propId) : route('jurusan.projek-saya');
         }
 
         if ($currentRole === 'pm' || $currentRole === 'dosen') {

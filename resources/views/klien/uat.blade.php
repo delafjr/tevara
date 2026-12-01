@@ -10,6 +10,7 @@
 </head>
 <body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
 @php
+    $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
     $user = $user ?? session('user', []);
     $userName = $user['name'] ?? 'Klien Mitra';
 
@@ -86,7 +87,7 @@
 
             {{-- Breadcrumb --}}
             <div class="flex items-center justify-between gap-4">
-                <a href="{{ route('klien.projek-saya.detail', $proposalId) }}"
+                <a href="{{ route($routePrefix . '.projek-saya.detail', $proposalId) }}"
                    class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[#0B3B82] transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
@@ -151,7 +152,7 @@
                         </p>
                     </div>
                     <div class="pt-2">
-                        <a href="{{ route('klien.projek-saya.detail', $proposalId) }}"
+                        <a href="{{ route($routePrefix . '.projek-saya.detail', $proposalId) }}"
                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
                             Kembali ke Detail Projek
                         </a>
@@ -370,7 +371,7 @@
                             </p>
                         </div>
 
-                        <form action="{{ route('klien.projek-saya.uat.signoff', $proposalId) }}" method="POST" class="space-y-5">
+                        <form action="{{ route($routePrefix . '.projek-saya.uat.signoff', $proposalId) }}" method="POST" class="space-y-5">
                             @csrf
                             <div>
                                 <label for="client_signoff_name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
@@ -451,7 +452,7 @@
                     </p>
                 </div>
 
-                <form action="{{ route('klien.projek-saya.uat.signoff', $proposalId) }}" method="POST" class="space-y-4">
+                <form action="{{ route($routePrefix . '.projek-saya.uat.signoff', $proposalId) }}" method="POST" class="space-y-4">
                     @csrf
                     <div>
                         <label for="modal_signer_name" class="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wide mb-1.5">

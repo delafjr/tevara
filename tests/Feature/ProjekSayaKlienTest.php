@@ -35,7 +35,7 @@ class ProjekSayaKlienTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Daftar');
         $response->assertSee('Projek Saya');
-        $response->assertSee('Belum ada proyek aktif.');
+        $response->assertSee('Belum ada projek yang terdaftar di database.');
         $response->assertDontSee('PRJ-2026/014');
         $response->assertDontSee('Dr. Hendra Kusuma, M.T.');
         $response->assertSee('TOTAL PROYEK PORTOFOLIO');
@@ -116,7 +116,7 @@ class ProjekSayaKlienTest extends TestCase
             ->assertSee('Tinjau')
             ->assertSee('Serah Terima')
             ->assertSee('Aplikasi inventaris')
-            ->assertSee('Buka repository source code')
+            ->assertSee('Buka Repository Source Code')
             ->assertSee('Setujui BAST')
             ->assertSee(route('klien.projek-saya.bast.approve', 501), false);
     }
@@ -138,8 +138,10 @@ class ProjekSayaKlienTest extends TestCase
             ->get('/klien/projek-saya')
             ->assertOk()
             ->assertSee('Proyek BAST lama')
-            ->assertSee('BAST ini sudah disetujui sebelum daftar hasil/barang dicatat.')
-            ->assertSee('hubungi Pengurus TeFa untuk koreksi resmi.');
+            ->assertSee('Completed')
+            ->assertSee('0 menunggu persetujuan')
+            ->assertDontSee('Tinjau BAST')
+            ->assertSee(route('klien.projek-saya.detail', 501), false);
     }
 
     public function test_daftar_proyek_menggunakan_data_api_dan_menampilkan_spk_terbitan(): void
@@ -169,8 +171,7 @@ class ProjekSayaKlienTest extends TestCase
             ->assertSee('PRJ-2026/501')
             ->assertSee('Sistem Inventaris Perusahaan')
             ->assertSee('Dosen Backend')
-            ->assertSee('Manajemen Barang')
-            ->assertSee('Mahasiswa Aktif')
+            ->assertSee('1 mhs')
             ->assertSee('Unduh SPK')
             ->assertSee(route('dokumen.spk', 501), false)
             ->assertDontSee('PRJ-2026/014')
@@ -246,7 +247,8 @@ class ProjekSayaKlienTest extends TestCase
             ->assertOk()
             ->assertSee('Siapkan')
             ->assertSee('Serah Terima')
-            ->assertSee('Hasil/barang yang diserahkan')
+            ->assertSee('Rincian Hasil')
+            ->assertSee('Item Serah Terima')
             ->assertSee('Kirim ke PIC Klien')
             ->assertSee(route('pengurus-tefa.bast.prepare', 501), false);
     }

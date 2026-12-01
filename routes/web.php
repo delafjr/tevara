@@ -572,8 +572,8 @@ Route::middleware('auth.api')->group(function () {
         return [$proposals, $projectsBilling, $error];
     };
 
-    // Klien: Ajukan Proyek Baru & Projek Saya
-    Route::middleware('auth.api:klien')->prefix('klien')->name('klien.')->group(function () use ($storeProposal, $loadBilling) {
+    // Klien & Jurusan: seluruh alur non-dashboard (Ajukan Proyek, Projek Saya, Revisi, Tagihan, UAT, BAST, Maintenance)
+    $registerClientRoutes = function (string $prefix) use ($storeProposal, $loadBilling): void {
         Route::get('/bast', function (ApiService $api) {
             try {
                 $response = $api->get('proposals/mine');
@@ -608,25 +608,25 @@ Route::middleware('auth.api')->group(function () {
             }
         })->name('bast');
 
-        Route::get('/bast/{id}', function (int $id, ApiService $api) {
+        Route::get('/bast/{id}', function (int $id, ApiService $api) use ($prefix) {
             try {
                 $response = $api->get("proposals/{$id}/handover");
             } catch (\Throwable $e) {
                 return redirect()
-                    ->route('klien.bast')
+                    ->route("{$prefix}.bast")
                     ->with('error', 'Tidak dapat memuat detail BAST: ' . $e->getMessage());
             }
 
             if (!$response->successful()) {
                 return redirect()
-                    ->route('klien.bast')
+                    ->route("{$prefix}.bast")
                     ->with('error', $response->json('message') ?? 'Gagal memuat detail BAST.');
             }
 
             $handover = $response->json('data');
             if (!is_array($handover) || !is_array($handover['proposal'] ?? null)) {
                 return redirect()
-                    ->route('klien.bast')
+                    ->route("{$prefix}.bast")
                     ->with('error', 'Format detail BAST dari server tidak valid.');
             }
 
@@ -638,7 +638,7 @@ Route::middleware('auth.api')->group(function () {
             ]);
         })->whereNumber('id')->name('bast.show');
 
-        Route::post('/bast/{id}/approve', function (int $id, Request $request, ApiService $api) {
+        Route::post('/bast/{id}/approve', function (int $id, Request $request, ApiService $api) use ($prefix) {
             $validated = $request->validate([
                 'client_signoff_name' => ['required', 'string', 'max:255'],
                 'client_approved' => ['required', 'accepted'],
@@ -660,7 +660,7 @@ Route::middleware('auth.api')->group(function () {
             }
 
             return redirect()
-                ->route('klien.bast.show', $id)
+                ->route("{$prefix}.bast.show", $id)
                 ->with('success', $response->json('message') ?? 'BAST berhasil disetujui.');
         })->whereNumber('id')->name('bast.approve');
 
@@ -698,7 +698,7 @@ Route::middleware('auth.api')->group(function () {
                 'error'                     => $error,
             ]);
         })->name('projek-saya');
-        Route::get('/proyek-saya', fn () => redirect()->route('klien.projek-saya'));
+        Route::get('/proyek-saya', fn () => redirect()->route("{$prefix}.projek-saya"));
 
         Route::get('/projek-saya/{proposal}', function (ApiService $api, int $proposal) {
             $detail = [];
@@ -723,9 +723,9 @@ Route::middleware('auth.api')->group(function () {
                 'error'      => $error,
             ]);
         })->whereNumber('proposal')->name('projek-saya.detail');
-        Route::get('/proyek-saya/{proposal}', fn ($proposal) => redirect()->route('klien.projek-saya.detail', $proposal));
+        Route::get('/proyek-saya/{proposal}', fn ($proposal) => redirect()->route("{$prefix}.projek-saya.detail", $proposal));
 
-        Route::get('/projek-saya/{proposal}/bast', function (ApiService $api, int $proposal) {
+        Route::get('/projek-saya/{proposal}/bast', function (ApiService $api, int $proposal) use ($prefix) {
             try {
                 $response = $api->get('proposals/mine');
                 $payload = $response->successful()
@@ -736,15 +736,15 @@ Route::middleware('auth.api')->group(function () {
                     : null;
 
                 if (!is_array($project)) {
-                    return redirect()->route('klien.projek-saya')->with('error', 'BAST proyek tidak ditemukan.');
+                    return redirect()->route("{$prefix}.projek-saya")->with('error', 'BAST proyek tidak ditemukan.');
                 }
 
                 if (empty($project['bast_prepared']) || !empty($project['client_approved'])) {
-                    return redirect()->route('klien.projek-saya')->with('error', 'BAST ini tidak sedang menunggu persetujuan.');
+                    return redirect()->route("{$prefix}.projek-saya")->with('error', 'BAST ini tidak sedang menunggu persetujuan.');
                 }
 
                 if (empty($project['handover_deliverables'])) {
-                    return redirect()->route('klien.projek-saya')->with('error', 'Daftar hasil/barang BAST belum dilengkapi Pengurus TeFa.');
+                    return redirect()->route("{$prefix}.projek-saya")->with('error', 'Daftar hasil/barang BAST belum dilengkapi Pengurus TeFa.');
                 }
 
                 return view('klien.bast-review', [
@@ -756,11 +756,11 @@ Route::middleware('auth.api')->group(function () {
                     'proposal_id' => $proposal,
                 ]);
 
-                return redirect()->route('klien.projek-saya')->with('error', 'Detail BAST tidak dapat dimuat. Silakan coba kembali.');
+                return redirect()->route("{$prefix}.projek-saya")->with('error', 'Detail BAST tidak dapat dimuat. Silakan coba kembali.');
             }
         })->whereNumber('proposal')->name('projek-saya.bast.review');
 
-        Route::post('/projek-saya/{proposal}/revisi', function (Request $request, ApiService $api, int $proposal) {
+        Route::post('/projek-saya/{proposal}/revisi', function (Request $request, ApiService $api, int $proposal) use ($prefix) {
             $request->merge([
                 'modul' => json_decode($request->input('modul', '[]'), true) ?: [],
             ]);
@@ -771,7 +771,7 @@ Route::middleware('auth.api')->group(function () {
                 'delivery_type'     => ['nullable', 'in:source_code,tefa_managed'],
                 'has_warranty'      => ['nullable', 'in:0,1,true,false'],
                 'warranty_months'   => ['nullable', 'integer', 'min:1'],
-                'ringkasan'         => ['required', 'string', 'min:100', 'max:500'],
+                'ringkasan'         => ['required', 'string', 'max:500'],
                 'target_pengguna'   => ['required', 'string', 'max:1000'],
                 'deadline'          => ['required', 'date'],
                 'anggaran'          => ['required', 'numeric', 'min:0'],
@@ -779,7 +779,6 @@ Route::middleware('auth.api')->group(function () {
                 'modul.*.judul'     => ['required_with:modul', 'string', 'max:255'],
                 'modul.*.deskripsi' => ['nullable', 'string', 'max:1000'],
             ], [
-                'ringkasan.min'     => 'Ringkasan kebutuhan proyek minimal 100 karakter.',
                 'anggaran.required' => 'Estimasi anggaran/harga wajib diisi.',
             ]);
 
@@ -814,7 +813,7 @@ Route::middleware('auth.api')->group(function () {
 
                 if ($response->successful()) {
                     return redirect()
-                        ->route('klien.projek-saya')
+                        ->route("{$prefix}.projek-saya")
                         ->with('success', 'Data perbaikan proyek berhasil dikirim kembali ke Pengurus TEFA untuk dicek.');
                 }
 
@@ -886,7 +885,7 @@ Route::middleware('auth.api')->group(function () {
             ]);
         })->whereNumber('proposal')->whereNumber('payment')->name('tagihan.unggah');
 
-        Route::post('/tagihan/{proposal}/payments/{payment}/proof', function (Request $request, ApiService $api, int $proposal, int $payment) {
+        Route::post('/tagihan/{proposal}/payments/{payment}/proof', function (Request $request, ApiService $api, int $proposal, int $payment) use ($prefix) {
             $validated = $request->validate([
                 'payment_date'       => ['required', 'date'],
                 'payment_method'     => ['required', 'in:BANK_TRANSFER,VIRTUAL_ACCOUNT,CASH,OTHER'],
@@ -907,7 +906,7 @@ Route::middleware('auth.api')->group(function () {
 
                 if ($response->successful()) {
                     return redirect()
-                        ->route('klien.tagihan')
+                        ->route("{$prefix}.tagihan")
                         ->with('success', 'Bukti pembayaran berhasil diunggah! Pembayaran sedang dalam antrean verifikasi Pengurus TEFA.');
                 }
 
@@ -940,10 +939,10 @@ Route::middleware('auth.api')->group(function () {
             }
         })->whereNumber('payment')->name('tagihan.invoice');
 
-        Route::get('/tagihan-pembayaran', fn () => redirect()->route('klien.tagihan'));
-        Route::get('/pembayaran', fn () => redirect()->route('klien.tagihan'));
+        Route::get('/tagihan-pembayaran', fn () => redirect()->route("{$prefix}.tagihan"));
+        Route::get('/pembayaran', fn () => redirect()->route("{$prefix}.tagihan"));
 
-        Route::patch('/projek-saya/{proposal}/bast/approve', function (Request $request, ApiService $api, int $proposal) {
+        Route::patch('/projek-saya/{proposal}/bast/approve', function (Request $request, ApiService $api, int $proposal) use ($prefix) {
             if ($request->hasAny(['nomor_bast', 'bast_number', 'tanggal_serah_terima', 'handover_date'])) {
                 return back()->withInput()->withErrors([
                     'nomor_bast' => 'Nomor BAST dan tanggal serah terima tidak boleh dimanipulasi manual. Nilai ini digenerate murni di sisi server.',
@@ -960,7 +959,7 @@ Route::middleware('auth.api')->group(function () {
                 $response = $api->patch("proposals/{$proposal}/handover/approve", $validated);
 
                 if ($response->successful()) {
-                    return redirect()->route('klien.projek-saya')->with('success', 'Persetujuan BAST berhasil dikirim.');
+                    return redirect()->route("{$prefix}.projek-saya")->with('success', 'Persetujuan BAST berhasil dikirim.');
                 }
 
                 $errors = $response->json('errors');
@@ -979,7 +978,7 @@ Route::middleware('auth.api')->group(function () {
 
         Route::get('/projek-saya/{proposal}/bast/pdf', function (ApiService $api, int $proposal) {
             try {
-                $response = $api->get("proposals/{$proposal}/handover/bast");
+                $response = $api->withToken()->timeout(60)->get("proposals/{$proposal}/handover/bast");
                 if ($response->failed()) {
                     return back()->with('error', $response->json('message') ?? 'PDF BAST belum tersedia.');
                 }
@@ -1048,11 +1047,11 @@ Route::middleware('auth.api')->group(function () {
             ]);
         })->name('ajukan-proyek');
 
-        Route::post('/ajukan-proyek', fn (Request $request, ApiService $api) => $storeProposal($request, $api, 'klien.ajukan-proyek'))
+        Route::post('/ajukan-proyek', fn (Request $request, ApiService $api) => $storeProposal($request, $api, "{$prefix}.ajukan-proyek"))
             ->name('ajukan-proyek.store');
 
         // ==========================================
-        // UAT & Sign-Off Klien
+        // UAT & Sign-Off Klien / Jurusan
         // ==========================================
         Route::get('/projek-saya/{proposal}/uat', function (ApiService $api, int $proposal) {
             $proposalResponse = $api->get("proposals/{$proposal}");
@@ -1094,7 +1093,7 @@ Route::middleware('auth.api')->group(function () {
             ]);
         })->whereNumber('proposal')->name('projek-saya.uat');
 
-        Route::post('/projek-saya/{proposal}/uat', function (Request $request, ApiService $api, int $proposal) {
+        Route::post('/projek-saya/{proposal}/uat', function (Request $request, ApiService $api, int $proposal) use ($prefix) {
             $validated = $request->validate([
                 'client_notes' => ['nullable', 'string'],
                 'items' => ['required', 'array', 'min:1'],
@@ -1112,7 +1111,7 @@ Route::middleware('auth.api')->group(function () {
                 $response = $api->createUat($proposal, $validated);
                 if ($response->successful()) {
                     return redirect()
-                        ->route('klien.projek-saya.uat', $proposal)
+                        ->route("{$prefix}.projek-saya.uat", $proposal)
                         ->with('success', 'Hasil pengujian berhasil dikirim kepada Pengurus TeFa untuk diperiksa.');
                 }
 
@@ -1122,7 +1121,7 @@ Route::middleware('auth.api')->group(function () {
             }
         })->whereNumber('proposal')->name('projek-saya.uat.submit');
 
-        Route::post('/projek-saya/{proposal}/uat/signoff', function (Request $request, ApiService $api, int $proposal) {
+        Route::post('/projek-saya/{proposal}/uat/signoff', function (Request $request, ApiService $api, int $proposal) use ($prefix) {
             $validated = $request->validate([
                 'client_signoff_name' => ['required', 'string', 'max:255'],
             ], [
@@ -1134,7 +1133,7 @@ Route::middleware('auth.api')->group(function () {
 
                 if ($response->successful()) {
                     return redirect()
-                        ->route('klien.projek-saya.uat', $proposal)
+                        ->route("{$prefix}.projek-saya.uat", $proposal)
                         ->with('success', 'Persetujuan UAT berhasil dicatat. Proyek dapat dilanjutkan ke tahap BAST.');
                 }
 
@@ -1148,7 +1147,7 @@ Route::middleware('auth.api')->group(function () {
             }
         })->whereNumber('proposal')->name('projek-saya.uat.signoff');
 
-        // ── Maintenance & Garansi (Klien) ─────────────────────────
+        // ── Maintenance & Garansi (Klien & Jurusan) ───────────────
         Route::get('/maintenance', function (ApiService $api) {
             $projects = [];
             $error    = null;
@@ -1260,7 +1259,7 @@ Route::middleware('auth.api')->group(function () {
             ]);
         })->whereNumber('proposal')->name('maintenance.detail');
 
-        Route::post('/maintenance/{proposal}/report', function (Request $request, ApiService $api, int $proposal) {
+        Route::post('/maintenance/{proposal}/report', function (Request $request, ApiService $api, int $proposal) use ($prefix) {
             $validated = $request->validate([
                 'title'       => ['required', 'string', 'max:255'],
                 'description' => ['nullable', 'string'],
@@ -1288,7 +1287,7 @@ Route::middleware('auth.api')->group(function () {
 
                 if ($response->successful()) {
                     return redirect()
-                        ->route('klien.maintenance.detail', $proposal)
+                        ->route("{$prefix}.maintenance.detail", $proposal)
                         ->with('success', 'Laporan error berhasil dikirim. Tim TEVARA akan segera menangani.');
                 }
 
@@ -1298,7 +1297,7 @@ Route::middleware('auth.api')->group(function () {
             }
         })->whereNumber('proposal')->name('maintenance.report');
 
-        Route::post('/maintenance/{proposal}/extend', function (Request $request, ApiService $api, int $proposal) {
+        Route::post('/maintenance/{proposal}/extend', function (Request $request, ApiService $api, int $proposal) use ($prefix) {
             // Handle Module Addition Request
             if ($request->has('is_module_request')) {
                 $validated = $request->validate([
@@ -1316,7 +1315,7 @@ Route::middleware('auth.api')->group(function () {
 
                     if ($response->successful()) {
                         return redirect()
-                            ->route('klien.maintenance.detail', $proposal)
+                            ->route("{$prefix}.maintenance.detail", $proposal)
                             ->with('success', 'Pengajuan modul tambahan berhasil dikirim. Menunggu persetujuan Pengurus TeFa.');
                     }
 
@@ -1338,7 +1337,7 @@ Route::middleware('auth.api')->group(function () {
 
                 if ($response->successful()) {
                     return redirect()
-                        ->route('klien.maintenance.detail', $proposal)
+                        ->route("{$prefix}.maintenance.detail", $proposal)
                         ->with('success', 'Permintaan perpanjangan berhasil diajukan. Menunggu persetujuan Pengurus TeFa.');
                 }
 
@@ -1348,7 +1347,7 @@ Route::middleware('auth.api')->group(function () {
             }
         })->whereNumber('proposal')->name('maintenance.extend');
 
-        Route::patch('/maintenance/{proposal}/extensions/{extReq}/respond', function (Request $request, ApiService $api, int $proposal, int $extReq) {
+        Route::patch('/maintenance/{proposal}/extensions/{extReq}/respond', function (Request $request, ApiService $api, int $proposal, int $extReq) use ($prefix) {
             $validated = $request->validate([
                 'response' => ['required', 'in:accept,reject'],
             ]);
@@ -1359,11 +1358,11 @@ Route::middleware('auth.api')->group(function () {
                 if ($res->successful()) {
                     if ($validated['response'] === 'accept') {
                         return redirect()
-                            ->route('klien.tagihan')
+                            ->route("{$prefix}.tagihan")
                             ->with('success', 'Penawaran disetujui! Tagihan maintenance telah terbit. Silakan lakukan pembayaran.');
                     }
                     return redirect()
-                        ->route('klien.maintenance.detail', $proposal)
+                        ->route("{$prefix}.maintenance.detail", $proposal)
                         ->with('success', 'Penawaran harga maintenance telah ditolak.');
                 }
 
@@ -1372,6 +1371,10 @@ Route::middleware('auth.api')->group(function () {
                 return back()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
             }
         })->whereNumber('proposal')->whereNumber('extReq')->name('maintenance.respond');
+    };
+
+    Route::middleware('auth.api:klien')->prefix('klien')->name('klien.')->group(function () use ($registerClientRoutes) {
+        $registerClientRoutes('klien');
     });
 
     // Role-specific dashboard direct URLs
@@ -1772,61 +1775,9 @@ Route::middleware('auth.api')->group(function () {
         })->whereNumber('proposal')->whereNumber('uat')->name('uat.review');
     });
 
-    // Jurusan uses the same proposal workflow and backend master data as clients.
-    Route::middleware('auth.api:jurusan')->prefix('jurusan')->name('jurusan.')->group(function () use ($storeProposal, $loadBilling) {
-        Route::get('/ajukan-proyek', function (ApiService $api) {
-            return view('klien.ajukan-proyek', [
-                'user'       => session('user'),
-                'company'    => $api->getCompanyProfile(),
-                'categories' => $api->getCategories(),
-            ]);
-        })->name('ajukan-proyek');
-        Route::post('/ajukan-proyek', fn (Request $request, ApiService $api) => $storeProposal($request, $api, 'jurusan.ajukan-proyek'))
-            ->name('ajukan-proyek.store');
-
-        Route::get('/projek-saya', function (ApiService $api) {
-            $proposals = [];
-            $error = null;
-            $handoverProjects = [];
-            $handoverProjectsAvailable = false;
-
-            try {
-                $response = $api->get('proposals/mine');
-                $payload = $response->successful()
-                    ? (is_array($response->json('data')) ? $response->json('data') : $response->json())
-                    : null;
-                if (is_array($payload)) {
-                    $proposals = $payload;
-                    $handoverProjectsAvailable = true;
-                    $handoverProjects = collect($payload)
-                        ->filter(fn ($proposal) => is_array($proposal) && !empty($proposal['bast_eligible']) && !empty($proposal['project_code']))
-                        ->values()
-                        ->all();
-                } else {
-                    $error = $response->json('message') ?? 'Data projek tidak dapat dimuat.';
-                }
-            } catch (\Throwable $e) {
-                $error = 'Tidak dapat terhubung ke server backend: ' . $e->getMessage();
-            }
-
-            return view('klien.projek-saya', [
-                'user'                      => session('user'),
-                'proposals'                 => $proposals,
-                'handoverProjects'          => $handoverProjects,
-                'handoverProjectsAvailable' => $handoverProjectsAvailable,
-                'error'                     => $error,
-            ]);
-        })->name('projek-saya');
-        Route::get('/tagihan', function (ApiService $api) use ($loadBilling) {
-            [$proposals, $projectsBilling, $error] = $loadBilling($api);
-
-            return view('klien.tagihan', [
-                'user'            => session('user'),
-                'projectsBilling' => $projectsBilling,
-                'proposals'       => $proposals,
-                'error'           => $error,
-            ]);
-        })->name('tagihan');
+    // Jurusan menggunakan seluruh alur fitur klien (kecuali dashboard yang tetap memakai dashboard jurusan).
+    Route::middleware('auth.api:jurusan')->prefix('jurusan')->name('jurusan.')->group(function () use ($registerClientRoutes) {
+        $registerClientRoutes('jurusan');
     });
 
     Route::get('/dashboard-jurusan', function () {

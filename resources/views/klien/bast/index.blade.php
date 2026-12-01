@@ -7,6 +7,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#F4F7FB] font-sans text-[#1E293B] antialiased">
+@php
+    $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
+@endphp
 <div class="flex min-h-screen">
     <x-sidebar active="bast" />
 
@@ -57,7 +60,7 @@
                 <div class="relative z-10">
                     <span class="inline-flex items-center gap-1.5 bg-[#EAF3FF] text-[#0B3B82] text-[10px] font-bold tracking-wide uppercase px-2.5 py-1 rounded-full mb-2.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#0B3B82]"></span>
-                        Workspace Klien
+                        {{ $routePrefix === 'jurusan' ? 'Workspace Jurusan' : 'Workspace Klien' }}
                     </span>
                     <h1 class="text-2xl font-bold leading-snug text-[#1E293B]">
                         BAST &amp; <span class="text-[#FFB800]">Serah Terima</span>
@@ -160,7 +163,7 @@
                             <span>{{ $resUat }}</span>
                             <span>{{ $durMonths }} bulan</span>
                             @if($isPrep && !$isAppr)
-                                <a href="{{ route('klien.bast.show', $projItem['id']) }}">Tinjau BAST</a>
+                                <a href="{{ route($routePrefix . '.bast.show', $projItem['id']) }}">Tinjau BAST</a>
                             @endif
                             @if(!$isAppr && !$isElig)
                                 @if($resUat !== 'PASSED')
@@ -254,7 +257,7 @@
                             <div class="flex items-center gap-3 flex-shrink-0 pt-2 lg:pt-0">
                                 {{-- Jika BAST sudah disetujui -> Tombol Unduh PDF BAST --}}
                                 <template x-if="project.client_approved">
-                                    <a :href="'/klien/projek-saya/' + project.id + '/bast/pdf'"
+                                    <a :href="'/{{ $routePrefix }}/projek-saya/' + project.id + '/bast/pdf'"
                                        class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white shadow-2xs hover:shadow-sm transition">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/>
@@ -265,7 +268,7 @@
 
                                 {{-- Jika siap disetujui (BAST prepared) -> Tombol Tindakan Persetujuan --}}
                                 <template x-if="!project.client_approved && project.bast_prepared">
-                                    <a :href="'/klien/bast/' + project.id"
+                                    <a :href="'/{{ $routePrefix }}/bast/' + project.id"
                                        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:shadow-md transition">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
@@ -276,7 +279,7 @@
 
                                 {{-- Jika belum disiapkan/belum lulus -> Tombol Lihat Projek Saya --}}
                                 <template x-if="!project.client_approved && !project.bast_prepared">
-                                    <a :href="'/klien/projek-saya/' + project.id"
+                                    <a :href="'/{{ $routePrefix }}/projek-saya/' + project.id"
                                        class="inline-flex items-center gap-2 rounded-xl bg-[#EAF3FF] hover:bg-[#D9E9FF] text-[#0B3B82] px-4 py-2.5 text-xs font-bold transition">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/>
