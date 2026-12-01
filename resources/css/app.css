@@ -21,7 +21,9 @@
     --color-white: #FFFFFF;
     --color-light-blue: #EAF3FF;
     --color-section: #EAF3FF;
-    --color-surface-soft: #F8FAFC;
+    --color-surface-soft: #F4F7FB;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1rem;
 
     /* Typography */
     --color-dark-text: #1E293B;
@@ -47,7 +49,7 @@
     --white: #FFFFFF;
     --light-blue: #EAF3FF;
     --section: #EAF3FF;
-    --surface-soft: #F8FAFC;
+    --surface-soft: #F4F7FB;
     --dark-text: #1E293B;
     --text-primary: #1E293B;
     --gray: #64748B;
@@ -57,6 +59,10 @@
     --warning: #F59E0B;
     --error: #DC2626;
     --danger: #DC2626;
+    --app-background: #F4F7FB;
+    --app-border: #E5EAF2;
+    --app-card-radius: 1rem;
+    --app-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 [x-cloak] {
@@ -67,4 +73,77 @@
 input::-ms-reveal,
 input::-ms-clear {
     display: none !important;
+}
+
+body:has(aside[data-role]) {
+    background-color: var(--app-background);
+    color: var(--dark-text);
+    font-family: var(--font-sans);
+}
+
+body:has(aside[data-role]) aside[data-role] {
+    background-color: #FFFFFF;
+    border-color: var(--app-border);
+}
+
+body:has(aside[data-role]) main :is(div, section, article)[class~="bg-white"][class*="rounded-"]:not([class~="rounded-full"]) {
+    border-radius: var(--app-card-radius);
+    box-shadow: var(--app-card-shadow);
+}
+
+body:has(aside[data-role]) main :is(div, section, article)[class~="bg-white"][class*="rounded-"][class*="border"] {
+    border-color: var(--app-border);
+}
+
+body:has(aside[data-role]) :is(.ml-64 > main, main.ml-64) {
+    padding: 1.75rem 2rem;
+}
+
+@media (max-width: 767px) {
+    body:has(aside[data-role]) aside[data-role] {
+        width: 4.5rem;
+    }
+
+    body:has(aside[data-role]) aside[data-role] > div:first-child {
+        justify-content: center;
+        padding-inline: 0.75rem;
+    }
+
+    body:has(aside[data-role]) aside[data-role] > div:first-child img {
+        width: 2.75rem;
+        height: 2rem;
+        object-fit: contain;
+    }
+
+    body:has(aside[data-role]) aside[data-role] nav {
+        padding-inline: 0.5rem;
+    }
+
+    body:has(aside[data-role]) aside[data-role] nav a {
+        justify-content: center;
+        padding-inline: 0.75rem;
+    }
+
+    body:has(aside[data-role]) aside[data-role] .sidebar-label,
+    body:has(aside[data-role]) aside[data-role] > div:last-child button > div > div:last-child,
+    body:has(aside[data-role]) aside[data-role] > div:last-child button > svg:last-child {
+        display: none;
+    }
+
+    body:has(aside[data-role]) aside[data-role] > div:last-child {
+        padding-inline: 0.5rem;
+    }
+
+    body:has(aside[data-role]) aside[data-role] > div:last-child button {
+        justify-content: center;
+        padding: 0.5rem;
+    }
+
+    body:has(aside[data-role]) .ml-64 {
+        margin-left: 4.5rem;
+    }
+
+    body:has(aside[data-role]) :is(.ml-64 > main, main.ml-64) {
+        padding: 1.25rem 1rem;
+    }
 }
