@@ -13,6 +13,7 @@
 <body class="bg-[#F4F7FB] font-sans text-[#1E293B] antialiased min-h-screen overflow-x-hidden">
 
 @php
+    $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
     $user = $user ?? session('user', []);
     $projectsBilling = is_array($projectsBilling ?? null) ? $projectsBilling : [];
     $billingTerms = collect($projectsBilling)->flatMap(fn ($project) => $project['termins'] ?? [])->values();
@@ -149,7 +150,7 @@
                 <div class="relative z-10">
                     <span class="inline-flex items-center gap-1.5 bg-[#EAF3FF] text-[#0B3B82] text-[10px] font-bold tracking-wide uppercase px-2.5 py-1 rounded-full mb-2.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#0B3B82]"></span>
-                        Workspace Klien
+                        {{ $routePrefix === 'jurusan' ? 'Workspace Jurusan' : 'Workspace Klien' }}
                     </span>
                     <h1 class="text-2xl font-bold leading-snug text-[#1E293B]">
                         Tagihan & Pembayaran <span class="text-[#FFB800]">Proyek</span>
@@ -198,14 +199,14 @@
                 </div>
 
                 <div class="flex-shrink-0 flex items-center gap-2 flex-wrap">
-                    <a href="{{ route('klien.tagihan.invoice', $urgentMaintenance['id']) }}"
+                    <a href="{{ route($routePrefix . '.tagihan.invoice', $urgentMaintenance['id']) }}"
                        class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-4 py-3 rounded-xl flex items-center gap-2 shadow-2xs transition">
                         <svg class="w-4 h-4 flex-shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/>
                         </svg>
                         <span>Unduh Invoice</span>
                     </a>
-                    <a href="{{ route('klien.tagihan.unggah', ['proposal' => $urgentMaintenance['proposal_id'], 'payment' => $urgentMaintenance['id']]) }}"
+                    <a href="{{ route($routePrefix . '.tagihan.unggah', ['proposal' => $urgentMaintenance['proposal_id'], 'payment' => $urgentMaintenance['id']]) }}"
                        class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-5 py-3 rounded-xl flex items-center gap-2 shadow-sm transition">
                         <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m6.75 12-3-3m0 0-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
@@ -251,7 +252,7 @@
                 </div>
 
                 <div class="flex-shrink-0">
-                    <a href="{{ route('klien.tagihan.unggah', ['proposal' => $urgentProjectProposalId, 'payment' => $urgentProjectPaymentId]) }}"
+                    <a href="{{ route($routePrefix . '.tagihan.unggah', ['proposal' => $urgentProjectProposalId, 'payment' => $urgentProjectPaymentId]) }}"
                        class="bg-[#0B3B82] hover:bg-[#082d64] text-white text-xs font-semibold px-5 py-3 rounded-xl flex items-center gap-2 shadow-sm transition">
                         {{-- Document Upload Icon --}}
                         <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -379,7 +380,7 @@
                             {{-- Tombol Aksi Cepat Bayar --}}
                             <div class="flex items-center gap-2">
                                 @if($openMaintenance)
-                                    <a href="{{ route('klien.tagihan.unggah', ['proposal' => $proj['proposal_id'], 'payment' => $openMaintenance['id']]) }}"
+                                    <a href="{{ route($routePrefix . '.tagihan.unggah', ['proposal' => $proj['proposal_id'], 'payment' => $openMaintenance['id']]) }}"
                                        class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-4 py-2 rounded-xl inline-flex items-center gap-1.5 shadow-sm transition">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m6.75 12-3-3m0 0-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
@@ -387,7 +388,7 @@
                                         <span>Bayar Maintenance</span>
                                     </a>
                                 @elseif($openProjectTerm)
-                                    <a href="{{ route('klien.tagihan.unggah', ['proposal' => $proj['proposal_id'], 'payment' => $openProjectTerm['id']]) }}"
+                                    <a href="{{ route($routePrefix . '.tagihan.unggah', ['proposal' => $proj['proposal_id'], 'payment' => $openProjectTerm['id']]) }}"
                                        class="bg-[#0B3B82] hover:bg-[#082d64] text-white text-xs font-semibold px-4 py-2 rounded-xl inline-flex items-center gap-1.5 shadow-sm transition">
                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m6.75 12-3-3m0 0-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
@@ -425,8 +426,8 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0">
-                            <a href="{{ route('klien.tagihan.invoice', $openMaintenance['id']) }}" class="text-xs font-semibold text-purple-700 hover:underline">Unduh Invoice</a>
-                            <a href="{{ route('klien.tagihan.unggah', ['proposal' => $proj['proposal_id'], 'payment' => $openMaintenance['id']]) }}" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition">Unggah Bukti</a>
+                            <a href="{{ route($routePrefix . '.tagihan.invoice', $openMaintenance['id']) }}" class="text-xs font-semibold text-purple-700 hover:underline">Unduh Invoice</a>
+                            <a href="{{ route($routePrefix . '.tagihan.unggah', ['proposal' => $proj['proposal_id'], 'payment' => $openMaintenance['id']]) }}" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition">Unggah Bukti</a>
                         </div>
                     </div>
                     @endif
@@ -472,8 +473,8 @@
                                 <tbody class="divide-y divide-slate-100 bg-white">
                                     @foreach($proj['termins'] as $termin)
                                     @php
-                                        $uploadBaseUrl = route('klien.tagihan.unggah', ['proposal' => $termin['proposal_id'] ?? ($proj['proposal_id'] ?? 0), 'payment' => $termin['id'] ?? 0]);
-                                        $invoiceBaseUrl = route('klien.tagihan.invoice', $termin['id']);
+                                        $uploadBaseUrl = route($routePrefix . '.tagihan.unggah', ['proposal' => $termin['proposal_id'] ?? ($proj['proposal_id'] ?? 0), 'payment' => $termin['id'] ?? 0]);
+                                        $invoiceBaseUrl = route($routePrefix . '.tagihan.invoice', $termin['id']);
                                     @endphp
                                     <tr class="hover:bg-slate-50/70 transition"
                                         x-data="{

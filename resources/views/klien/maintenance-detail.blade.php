@@ -13,6 +13,7 @@
 @php
     use Carbon\Carbon;
 
+    $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
     $p       = is_array($proposal ?? null) ? $proposal : [];
     $tickets = is_array($tickets  ?? null) ? $tickets  : [];
     $extReqs = is_array($extReqs  ?? null) ? $extReqs  : [];
@@ -109,7 +110,7 @@
 
             {{-- Back --}}
             <div>
-                <a href="{{ route('klien.maintenance') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-[#0B3B82] transition-colors">
+                <a href="{{ route($routePrefix . '.maintenance') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-[#0B3B82] transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     Kembali ke Garansi & Maintenance
                 </a>
@@ -201,7 +202,7 @@
                             Perpanjang Masa Maintenance
                         </button>
                     @elseif($waitingPaymentExt)
-                        <a href="{{ route('klien.tagihan') }}" class="inline-flex items-center gap-2 bg-purple-50 border border-purple-200 text-purple-700 text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-purple-100 transition">
+                        <a href="{{ route($routePrefix . '.tagihan') }}" class="inline-flex items-center gap-2 bg-purple-50 border border-purple-200 text-purple-700 text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-purple-100 transition">
                             <span class="w-2 h-2 rounded-full bg-purple-500"></span>
                             Menunggu Pembayaran Maintenance &rarr;
                         </a>
@@ -260,7 +261,7 @@
                     @if(!$isExpired)
                         <div class="flex flex-wrap items-center justify-end gap-3 mt-4 pt-4 border-t border-blue-100/80">
                             {{-- Form Tolak --}}
-                            <form action="{{ route('klien.maintenance.respond', [$p['id'] ?? 0, $offeredExt['id']]) }}" method="POST"
+                            <form action="{{ route($routePrefix . '.maintenance.respond', [$p['id'] ?? 0, $offeredExt['id']]) }}" method="POST"
                                   onsubmit="return confirm('Apakah Anda yakin ingin menolak penawaran harga ini?')">
                                 @csrf
                                 @method('PATCH')
@@ -271,7 +272,7 @@
                             </form>
 
                             {{-- Form Setujui & Bayar --}}
-                            <form action="{{ route('klien.maintenance.respond', [$p['id'] ?? 0, $offeredExt['id']]) }}" method="POST">
+                            <form action="{{ route($routePrefix . '.maintenance.respond', [$p['id'] ?? 0, $offeredExt['id']]) }}" method="POST">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="response" value="accept">
@@ -303,8 +304,8 @@
                     </div>
                     @php
                         $directUploadUrl = !empty($waitingPaymentExt['payment_id'])
-                            ? route('klien.tagihan.unggah', ['proposal' => $proposal['id'], 'payment' => $waitingPaymentExt['payment_id']])
-                            : route('klien.tagihan');
+                            ? route($routePrefix . '.tagihan.unggah', ['proposal' => $proposal['id'], 'payment' => $waitingPaymentExt['payment_id']])
+                            : route($routePrefix . '.tagihan');
                     @endphp
                     <a href="{{ $directUploadUrl }}" class="inline-flex items-center justify-center gap-2 bg-purple-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-purple-700 transition whitespace-nowrap shadow-xs">
                         Unggah Bukti Pembayaran
@@ -481,7 +482,7 @@
                                     </p>
                                 @endif
                                 @if(($module['status'] ?? '') === 'waiting_payment')
-                                    <a href="{{ !empty($module['payment_id']) ? route('klien.tagihan.unggah', ['proposal' => $p['id'], 'payment' => $module['payment_id']]) : route('klien.tagihan') }}"
+                                    <a href="{{ !empty($module['payment_id']) ? route($routePrefix . '.tagihan.unggah', ['proposal' => $p['id'], 'payment' => $module['payment_id']]) : route($routePrefix . '.tagihan') }}"
                                        class="inline-flex items-center gap-1.5 mt-2 bg-purple-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-purple-700 transition">
                                         Unggah Bukti Pembayaran
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -514,7 +515,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <form action="{{ route('klien.maintenance.report', $p['id'] ?? 0) }}" method="POST" enctype="multipart/form-data" @submit="submittingReport = true">
+            <form action="{{ route($routePrefix . '.maintenance.report', $p['id'] ?? 0) }}" method="POST" enctype="multipart/form-data" @submit="submittingReport = true">
                 @csrf
                 <div class="space-y-4">
                     <div>
@@ -584,7 +585,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <form action="{{ route('klien.maintenance.extend', $p['id'] ?? 0) }}" method="POST" @submit="submittingExt = true">
+            <form action="{{ route($routePrefix . '.maintenance.extend', $p['id'] ?? 0) }}" method="POST" @submit="submittingExt = true">
                 @csrf
                 <input type="hidden" name="type" value="maintenance">
                 <div class="space-y-4">
@@ -638,7 +639,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <form action="{{ route('klien.maintenance.extend', $p['id'] ?? 0) }}" method="POST" @submit="submittingModule = true">
+            <form action="{{ route($routePrefix . '.maintenance.extend', $p['id'] ?? 0) }}" method="POST" @submit="submittingModule = true">
                 @csrf
                 <input type="hidden" name="is_module_request" value="1">
                 <div class="space-y-4">

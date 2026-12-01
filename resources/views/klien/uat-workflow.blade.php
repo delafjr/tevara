@@ -9,6 +9,7 @@
 </head>
 <body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased">
 @php
+    $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
     $user = $user ?? session('user', []);
     $proposalId = $proposal['id'] ?? null;
     $proposalCode = $proposal['proposal_code'] ?? ('PRJ-' . $proposalId);
@@ -60,7 +61,7 @@
         @endif
 
         <div class="flex items-center justify-between gap-4">
-            <a href="{{ route('klien.projek-saya.detail', $proposalId) }}" class="text-sm font-semibold text-slate-500 hover:text-[#0B3B82]">← Kembali ke detail proyek</a>
+            <a href="{{ route($routePrefix . '.projek-saya.detail', $proposalId) }}" class="text-sm font-semibold text-slate-500 hover:text-[#0B3B82]">← Kembali ke detail proyek</a>
             <span class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-bold text-slate-500">{{ $proposalCode }}</span>
         </div>
 
@@ -80,7 +81,7 @@
 
         @if($canSubmit)
             @if(count($formFeatures))
-                <form action="{{ route('klien.projek-saya.uat.submit', $proposalId) }}" method="POST" class="space-y-5">
+                <form action="{{ route($routePrefix . '.projek-saya.uat.submit', $proposalId) }}" method="POST" class="space-y-5">
                     @csrf
                     <section class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
                         <h2 class="text-lg font-bold text-slate-900">{{ $hasUat ? 'Pengujian ulang' : 'Daftar fitur yang perlu diuji' }}</h2>
@@ -209,7 +210,7 @@
             </section>
 
             @if($isApproved && !$isSigned && ($uat['overall_result'] ?? null) === 'PASSED')
-                <form action="{{ route('klien.projek-saya.uat.signoff', $proposalId) }}" method="POST" class="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+                <form action="{{ route($routePrefix . '.projek-saya.uat.signoff', $proposalId) }}" method="POST" class="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
                     @csrf
                     <h2 class="text-lg font-bold text-slate-900">Setujui hasil pengujian</h2>
                     <p class="mt-1 text-sm text-slate-600">Pengurus telah memeriksa bahwa seluruh fitur sesuai. Persetujuan ini melanjutkan proyek ke tahap BAST.</p>

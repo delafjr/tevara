@@ -13,6 +13,7 @@
 @php
     use Carbon\Carbon;
 
+    $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
     $projects = is_array($projects ?? null) ? $projects : [];
     $error    = $error ?? null;
 
@@ -48,7 +49,7 @@
                 <div class="relative z-10">
                     <span class="inline-flex items-center gap-1.5 bg-[#EAF3FF] text-[#0B3B82] text-[10px] font-bold tracking-wide uppercase px-2.5 py-1 rounded-full mb-2.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#0B3B82]"></span>
-                        Workspace Klien
+                        {{ $routePrefix === 'jurusan' ? 'Workspace Jurusan' : 'Workspace Klien' }}
                     </span>
                     <h1 class="text-2xl font-bold leading-snug text-[#1E293B]">
                         Garansi & <span class="text-[#FFB800]">Maintenance</span>
@@ -83,7 +84,7 @@
                         $projectCode  = $p['project_code'] ?? $p['proposal_code'];
                         $pid          = $p['id'];
                     @endphp
-                    <a href="{{ route('klien.maintenance.detail', $pid) }}"
+                    <a href="{{ route($routePrefix . '.maintenance.detail', $pid) }}"
                        class="block bg-white rounded-2xl border border-slate-100 shadow-xs p-6 hover:shadow-md hover:border-blue-200 transition-all duration-150 group">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
@@ -156,7 +157,7 @@
                             </svg>
                         </div>
                         <p class="text-slate-500 text-sm">Belum ada proyek yang telah melewati serah terima (BAST).</p>
-                        <a href="{{ route('klien.projek-saya') }}" class="inline-block mt-3 text-xs font-semibold text-[#0B3B82] hover:underline">Lihat Projek Saya →</a>
+                        <a href="{{ route($routePrefix . '.projek-saya') }}" class="inline-block mt-3 text-xs font-semibold text-[#0B3B82] hover:underline">Lihat Projek Saya →</a>
                     </div>
                 @endforelse
             </div>
