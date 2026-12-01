@@ -366,10 +366,11 @@ Route::middleware('auth.api')->group(function () {
             'judul_proyek'      => ['required', 'string', 'max:255'],
             // ID kategori mengikuti master data /categories; validitas akhir dicek backend.
             'kategori_id'       => ['required', 'integer', 'min:1'],
-            'delivery_type'     => ['nullable', 'in:source_code,tefa_managed'],
-            'has_warranty'      => ['nullable', 'in:0,1,true,false'],
-            'warranty_months'   => ['nullable', 'integer', 'min:1'],
-            'ringkasan'         => ['required', 'string', 'max:500'],
+            'delivery_type'      => ['nullable', 'in:source_code,tefa_managed'],
+            'has_warranty'       => ['nullable', 'in:0,1,true,false'],
+            'warranty_months'    => ['nullable', 'integer', 'min:1', 'max:36'],
+            'maintenance_months' => ['nullable', 'integer', 'min:0', 'max:36'],
+            'ringkasan'          => ['required', 'string', 'max:500'],
             'target_pengguna'   => ['required', 'string', 'max:1000'],
             'deadline'          => ['required', 'date', 'after_or_equal:' . now()->addDays(30)->toDateString()],
             'anggaran'          => ['required', 'numeric', 'min:0'],
@@ -390,20 +391,22 @@ Route::middleware('auth.api')->group(function () {
         $deliveryType = $validated['delivery_type'] ?? 'source_code';
         $hasWarranty = true;
         $warrantyMonths = max(1, (int) ($validated['warranty_months'] ?? 3));
+        $maintenanceMonths = max(0, min(36, (int) ($validated['maintenance_months'] ?? 0)));
 
         $user = session('user', []);
         $response = $api->post('proposals', [
-            'client_id'        => (int) ($user['id'] ?? 0),
-            'title'            => $validated['judul_proyek'],
-            'background'       => $validated['ringkasan'],
-            'target_audience'  => $validated['target_pengguna'],
-            'category_id'      => (int) $validated['kategori_id'],
-            'delivery_type'    => $deliveryType,
-            'has_warranty'     => $hasWarranty,
-            'warranty_months'  => $warrantyMonths,
-            'desired_deadline' => $validated['deadline'],
-            'estimated_budget' => (int) $validated['anggaran'],
-            'modules'          => $modules,
+            'client_id'          => (int) ($user['id'] ?? 0),
+            'title'              => $validated['judul_proyek'],
+            'background'         => $validated['ringkasan'],
+            'target_audience'    => $validated['target_pengguna'],
+            'category_id'        => (int) $validated['kategori_id'],
+            'delivery_type'      => $deliveryType,
+            'has_warranty'       => $hasWarranty,
+            'warranty_months'    => $warrantyMonths,
+            'maintenance_months' => $maintenanceMonths,
+            'desired_deadline'   => $validated['deadline'],
+            'estimated_budget'   => (int) $validated['anggaran'],
+            'modules'            => $modules,
         ]);
 
         if ($response->successful()) {
@@ -439,10 +442,14 @@ Route::middleware('auth.api')->group(function () {
                             $totalPaid = 0;
                             $termins = [];
                             $hasOpen = false;
+                            $hasOpenMaintenance = false;
+                            $hasOpenProject = false;
 
                             foreach ($payments as $pay) {
                                 $amount = (float) ($pay['amount'] ?? 0);
                                 $status = strtoupper($pay['status'] ?? 'PENDING');
+                                $isMaintenance = ($pay['payment_type'] ?? '') === 'maintenance';
+                                $isModule = ($pay['payment_type'] ?? '') === 'module';
                                 $proofUrl = $pay['proof_url'] ?? null;
                                 if ($proofUrl && !str_starts_with($proofUrl, 'http')) {
                                     $baseUrl = rtrim(config('services.backend_api.url') ?? env('BACKEND_API_URL', 'http://127.0.0.1:8000/api/v1'), '/');
@@ -460,18 +467,30 @@ Route::middleware('auth.api')->group(function () {
                                     $statusType = 'verified';
                                     $canUpload = false;
                                     $canDownload = true;
-                                    $totalPaid += $amount;
+                                    if (!$isMaintenance && !$isModule) {
+                                        $totalPaid += $amount;
+                                    }
                                 } elseif ($status === 'REJECTED') {
                                     $statusLabel = 'DITOLAK (Upload Ulang)';
                                     $statusType = 'rejected';
                                     $canUpload = true;
                                     $hasOpen = true;
+                                    if ($isMaintenance) {
+                                        $hasOpenMaintenance = true;
+                                    } else {
+                                        $hasOpenProject = true;
+                                    }
                                 } elseif ($proofUrl) {
                                     $statusLabel = 'DALAM VERIFIKASI';
                                     $statusType = 'verifying';
                                     $canUpload = false;
                                 } else {
                                     $hasOpen = true;
+                                    if ($isMaintenance) {
+                                        $hasOpenMaintenance = true;
+                                    } else {
+                                        $hasOpenProject = true;
+                                    }
                                 }
 
                                 $rawDueDate = $pay['due_date'] ?? $pay['payment_date'] ?? null;
@@ -483,17 +502,26 @@ Route::middleware('auth.api')->group(function () {
                                     : (!empty($pay['id'])
                                         ? sprintf('INV/%s/%06d', !empty($pay['created_at']) ? \Carbon\Carbon::parse($pay['created_at'])->format('Y') : date('Y'), (int) $pay['id'])
                                         : 'Belum diterbitkan');
-                                $termDesc = (!empty($pay['verification_notes']) && $status !== 'REJECTED')
-                                    ? $pay['verification_notes']
-                                    : 'Pembayaran Termin ' . ($pay['term_sequence'] ?? 1);
+                                $termName = $isMaintenance
+                                    ? 'Layanan Maintenance'
+                                    : ($isModule ? 'Modul Tambahan' : ('Termin ' . ($pay['term_sequence'] ?? 1)));
+                                $termDesc = $pay['description']
+                                    ?? ((!empty($pay['verification_notes']) && $status !== 'REJECTED')
+                                        ? $pay['verification_notes']
+                                        : 'Pembayaran ' . $termName);
 
                                 $termins[] = [
                                     'id'                 => $pay['id'],
                                     'proposal_id'        => $pId,
                                     'invoice_number'     => $invoiceNumber,
                                     'term_sequence'      => $pay['term_sequence'] ?? 1,
-                                    'name'               => 'Termin ' . ($pay['term_sequence'] ?? 1),
+                                    'name'               => $termName,
                                     'desc'               => $termDesc,
+                                    'payment_type'       => $pay['payment_type'] ?? 'project',
+                                    'is_maintenance'     => $isMaintenance,
+                                    'project_title'      => $detail['title'] ?? 'Proyek Tanpa Judul',
+                                    'project_code'       => $detail['project_code'] ?? ($detail['proposal_code'] ?? ('PRJ-' . $pId)),
+                                    'spk_number'         => $detail['spk_number'] ?? '-',
                                     'nominal'            => 'Rp ' . number_format($amount, 0, ',', '.'),
                                     'amount'             => $amount,
                                     'channel'            => match ($pay['payment_method'] ?? null) {
@@ -518,18 +546,20 @@ Route::middleware('auth.api')->group(function () {
                             $paidPercent = $totalBudget > 0 ? round(($totalPaid / $totalBudget) * 100, 1) : 0;
 
                             $projectsBilling[] = [
-                                'id'              => $detail['proposal_code'] ?? ('PRJ-' . $pId),
-                                'proposal_id'     => $pId,
-                                'spk'             => $detail['spk_number'] ?? 'SPK belum tercatat',
-                                'spk_status'      => $detail['status']['name'] ?? $detail['status'] ?? 'Aktif',
-                                'spk_status_type' => 'success',
-                                'title'           => $detail['title'] ?? 'Proyek Tanpa Judul',
-                                'period'          => 'Target: ' . (!empty($detail['desired_deadline']) ? \Carbon\Carbon::parse($detail['desired_deadline'])->translatedFormat('d M Y') : '-'),
-                                'total_value'     => 'Rp ' . number_format($totalBudget, 0, ',', '.'),
-                                'paid_percent'    => $paidPercent,
-                                'paid_status'     => $paidPercent . '% Terbayar',
-                                'has_open'        => $hasOpen,
-                                'termins'         => $termins,
+                                'id'                   => $detail['proposal_code'] ?? ('PRJ-' . $pId),
+                                'proposal_id'          => $pId,
+                                'spk'                  => $detail['spk_number'] ?? 'SPK belum tercatat',
+                                'spk_status'           => $detail['status']['name'] ?? $detail['status'] ?? 'Aktif',
+                                'spk_status_type'      => 'success',
+                                'title'                => $detail['title'] ?? 'Proyek Tanpa Judul',
+                                'period'               => 'Target: ' . (!empty($detail['desired_deadline']) ? \Carbon\Carbon::parse($detail['desired_deadline'])->translatedFormat('d M Y') : '-'),
+                                'total_value'          => 'Rp ' . number_format($totalBudget, 0, ',', '.'),
+                                'paid_percent'         => $paidPercent,
+                                'paid_status'          => $paidPercent . '% Terbayar',
+                                'has_open'             => $hasOpen,
+                                'has_open_maintenance' => $hasOpenMaintenance,
+                                'has_open_project'     => $hasOpenProject,
+                                'termins'              => $termins,
                             ];
                         }
                     }
@@ -949,14 +979,20 @@ Route::middleware('auth.api')->group(function () {
 
         Route::get('/projek-saya/{proposal}/bast/pdf', function (ApiService $api, int $proposal) {
             try {
-                $response = $api->get("proposals/{$proposal}/handover/bast");
+                $response = $api->withToken()->timeout(60)->get("proposals/{$proposal}/handover/bast");
                 if ($response->failed()) {
                     return back()->with('error', $response->json('message') ?? 'PDF BAST belum tersedia.');
                 }
 
+                $disposition = $response->header('Content-Disposition');
+                $filename = 'bast-' . $proposal . '.pdf';
+                if ($disposition && preg_match('/filename="?([^"]+)"?/', $disposition, $m)) {
+                    $filename = $m[1];
+                }
+
                 return response($response->body(), 200, [
                     'Content-Type' => $response->header('Content-Type') ?? 'application/pdf',
-                    'Content-Disposition' => $response->header('Content-Disposition') ?? 'attachment; filename="bast-' . $proposal . '.pdf"',
+                    'Content-Disposition' => 'attachment; filename="' . $filename . '"',
                 ]);
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Gagal mengunduh PDF BAST klien: ' . $e->getMessage(), [
@@ -1024,6 +1060,7 @@ Route::middleware('auth.api')->group(function () {
                 abort($proposalResponse->status() ?: 502, $proposalResponse->json('message') ?? 'Data proyek tidak dapat dimuat.');
             }
             $detail = $proposalResponse->json();
+
             $uat = null;
             $error = null;
 
@@ -1037,6 +1074,17 @@ Route::middleware('auth.api')->group(function () {
             } catch (\Throwable $e) {
                 $error = 'Tidak dapat terhubung ke server: ' . $e->getMessage();
             }
+
+            $rawStatus = strtolower((string) ($detail['status']['name'] ?? ($detail['status'] ?? '')));
+            $prog = (float) ($detail['overall_progress'] ?? 0);
+            $hasUatRecord = !empty($uat) || !empty($detail['has_uat']) || !empty($detail['uat_latest_id']);
+
+            $canAccessUat = in_array($rawStatus, ['testing', 'handover', 'completed'], true)
+                || ($rawStatus === 'active' && $prog >= 100)
+                || !empty($detail['bast_eligible'])
+                || $hasUatRecord;
+
+            abort_unless($canAccessUat, 403, 'Lembar UAT hanya dapat diakses saat proyek telah mencapai progress 100% atau memasuki tahap testing.');
 
             return view('klien.uat-workflow', [
                 'user'     => session('user'),
@@ -1121,15 +1169,31 @@ Route::middleware('auth.api')->group(function () {
                             $endDateStr  = $warranty['warranty_end_date'] ?? $p['warranty_end_date'] ?? null;
                             $hasWarranty = $warranty['has_warranty'] ?? $p['has_warranty'] ?? false;
                             $warrantyEnd = !empty($endDateStr) ? \Carbon\Carbon::parse($endDateStr) : null;
-                            $isActive    = $hasWarranty && $warrantyEnd && $warrantyEnd->gte(\Carbon\Carbon::today());
-                            $daysLeft    = $warrantyEnd ? (int) \Carbon\Carbon::today()->diffInDays($warrantyEnd, false) : null;
+                            $isWarrantyActive = $hasWarranty && $warrantyEnd && $warrantyEnd->gte(\Carbon\Carbon::today());
+
+                            // Check active paid maintenance
+                            $maintenances = collect($p['project_maintenances'] ?? []);
+                            $activeMaintenance = $maintenances
+                                ->where('type', 'maintenance')
+                                ->where('status', 'active')
+                                ->filter(fn ($m) => !empty($m['end_date']) && \Carbon\Carbon::parse($m['end_date'])->gte(\Carbon\Carbon::today()))
+                                ->sortByDesc('end_date')
+                                ->first();
+
+                            $hasActiveMaintenance = !empty($activeMaintenance);
+                            $effectiveEnd = $hasActiveMaintenance ? \Carbon\Carbon::parse($activeMaintenance['end_date']) : $warrantyEnd;
+                            $isActive = $isWarrantyActive || $hasActiveMaintenance;
+                            $daysLeft = $effectiveEnd ? (int) \Carbon\Carbon::today()->diffInDays($effectiveEnd, false) : null;
+
                             return array_merge($p, [
-                                'has_warranty'       => $hasWarranty,
-                                'warranty_end_date'  => $endDateStr,
-                                'warranty_start_date'=> $warranty['warranty_start_date'] ?? $p['warranty_start_date'] ?? null,
-                                'warranty_months'    => $warranty['warranty_months'] ?? $p['warranty_months'] ?? null,
-                                'warranty_active'    => $isActive,
-                                'warranty_days_left' => $daysLeft,
+                                'has_warranty'           => $hasWarranty,
+                                'warranty_end_date'      => $endDateStr,
+                                'warranty_start_date'    => $warranty['warranty_start_date'] ?? $p['warranty_start_date'] ?? null,
+                                'warranty_months'        => $warranty['warranty_months'] ?? $p['warranty_months'] ?? null,
+                                'warranty_active'        => $isActive,
+                                'warranty_days_left'     => $daysLeft,
+                                'has_active_maintenance' => $hasActiveMaintenance,
+                                'maintenance_end_date'   => $activeMaintenance['end_date'] ?? null,
                             ]);
                         })
                         ->values()
@@ -1152,6 +1216,7 @@ Route::middleware('auth.api')->group(function () {
             $proposalData = [];
             $tickets      = [];
             $extReqs      = [];
+            $modules      = [];
             $error        = null;
 
             try {
@@ -1174,6 +1239,12 @@ Route::middleware('auth.api')->group(function () {
                         $raw = $eRes->json('data') ?? $eRes->json();
                         $extReqs = is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [];
                     }
+
+                    $mRes = $api->get("proposals/{$proposal}/modules");
+                    if ($mRes->successful()) {
+                        $raw = $mRes->json('data') ?? $mRes->json();
+                        $modules = is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [];
+                    }
                 }
             } catch (\Throwable $e) {
                 $error = 'Tidak dapat terhubung ke server backend: ' . $e->getMessage();
@@ -1184,6 +1255,7 @@ Route::middleware('auth.api')->group(function () {
                 'proposal' => $proposalData,
                 'tickets'  => $tickets,
                 'extReqs'  => $extReqs,
+                'modules'  => $modules,
                 'error'    => $error,
             ]);
         })->whereNumber('proposal')->name('maintenance.detail');
@@ -1193,10 +1265,26 @@ Route::middleware('auth.api')->group(function () {
                 'title'       => ['required', 'string', 'max:255'],
                 'description' => ['nullable', 'string'],
                 'priority'    => ['nullable', 'in:low,medium,high'],
+                'image'       => ['nullable', 'image', 'max:10240'],
             ]);
 
             try {
-                $response = $api->post("proposals/{$proposal}/maintenance-tickets", $validated);
+                $payload = [
+                    'title'       => $validated['title'],
+                    'description' => $validated['description'] ?? null,
+                    'priority'    => $validated['priority'] ?? 'medium',
+                ];
+
+                if ($request->hasFile('image')) {
+                    $response = $api->sendWithFile(
+                        "proposals/{$proposal}/maintenance-tickets",
+                        'image',
+                        $request->file('image'),
+                        $payload
+                    );
+                } else {
+                    $response = $api->post("proposals/{$proposal}/maintenance-tickets", $payload);
+                }
 
                 if ($response->successful()) {
                     return redirect()
@@ -1211,9 +1299,37 @@ Route::middleware('auth.api')->group(function () {
         })->whereNumber('proposal')->name('maintenance.report');
 
         Route::post('/maintenance/{proposal}/extend', function (Request $request, ApiService $api, int $proposal) {
+            // Handle Module Addition Request
+            if ($request->has('is_module_request')) {
+                $validated = $request->validate([
+                    'module_title' => ['required', 'string', 'max:255'],
+                    'module_desc'  => ['required', 'string', 'max:2000'],
+                    'module_cost'  => ['required', 'numeric', 'min:0'],
+                ]);
+
+                try {
+                    $response = $api->post("proposals/{$proposal}/modules", [
+                        'title'          => $validated['module_title'],
+                        'description'    => $validated['module_desc'],
+                        'estimated_cost' => $validated['module_cost'],
+                    ]);
+
+                    if ($response->successful()) {
+                        return redirect()
+                            ->route('klien.maintenance.detail', $proposal)
+                            ->with('success', 'Pengajuan modul tambahan berhasil dikirim. Menunggu persetujuan Pengurus TeFa.');
+                    }
+
+                    return back()->withInput()->with('error', $response->json('message') ?? 'Gagal mengajukan modul tambahan.');
+                } catch (\Throwable $e) {
+                    return back()->withInput()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
+                }
+            }
+
+            // Existing Extension Request Logic
             $validated = $request->validate([
                 'type'   => ['required', 'in:warranty,maintenance'],
-                'months' => ['required', 'integer', 'in:1,3,6,12'],
+                'months' => ['required', 'integer', 'in:1,3,6,12,24,36'],
                 'notes'  => ['nullable', 'string', 'max:1000'],
             ]);
 
@@ -1231,6 +1347,31 @@ Route::middleware('auth.api')->group(function () {
                 return back()->withInput()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
             }
         })->whereNumber('proposal')->name('maintenance.extend');
+
+        Route::patch('/maintenance/{proposal}/extensions/{extReq}/respond', function (Request $request, ApiService $api, int $proposal, int $extReq) {
+            $validated = $request->validate([
+                'response' => ['required', 'in:accept,reject'],
+            ]);
+
+            try {
+                $res = $api->patch("proposals/{$proposal}/warranty-extensions/{$extReq}/respond", $validated);
+
+                if ($res->successful()) {
+                    if ($validated['response'] === 'accept') {
+                        return redirect()
+                            ->route('klien.tagihan')
+                            ->with('success', 'Penawaran disetujui! Tagihan maintenance telah terbit. Silakan lakukan pembayaran.');
+                    }
+                    return redirect()
+                        ->route('klien.maintenance.detail', $proposal)
+                        ->with('success', 'Penawaran harga maintenance telah ditolak.');
+                }
+
+                return back()->with('error', $res->json('message') ?? 'Gagal merespons penawaran.');
+            } catch (\Throwable $e) {
+                return back()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
+            }
+        })->whereNumber('proposal')->whereNumber('extReq')->name('maintenance.respond');
     });
 
     // Role-specific dashboard direct URLs
@@ -1587,11 +1728,48 @@ Route::middleware('auth.api')->group(function () {
                 abort($uatResponse->status(), $uatResponse->json('message') ?? 'Data UAT tidak dapat dimuat.');
             }
 
+            $members = [];
+            $teamRes = $api->get("proposals/{$proposal}/team");
+            if ($teamRes->successful() && is_array($teamRes->json())) {
+                $members = $teamRes->json();
+            }
+
             return view('pm.uat-show', [
                 'proposal' => $projectResponse->json(),
                 'uat' => $uatResponse->successful() ? $uatResponse->json('data') : null,
+                'members' => $members,
             ]);
         })->whereNumber('proposal')->name('uat.detail');
+
+        Route::post('/proposals/{proposal}/uat/{uat}/review', function (Request $request, ApiService $api, int $proposal, int $uat) {
+            $validated = $request->validate([
+                'decision' => ['required', 'in:APPROVED,NEEDS_IMPROVEMENT'],
+                'review_notes' => ['nullable', 'string'],
+                'corrections' => ['required_if:decision,NEEDS_IMPROVEMENT', 'array', 'min:1'],
+                'corrections.*.item_id' => ['required', 'integer', 'distinct'],
+                'corrections.*.note' => ['required', 'string', 'max:5000'],
+                'corrections.*.assigned_student_id' => ['required', 'integer'],
+                'corrections.*.due_date' => ['required', 'date', 'after_or_equal:today'],
+            ], [
+                'corrections.*.due_date.required' => 'Deadline task perbaikan wajib diisi.',
+                'corrections.*.due_date.after_or_equal' => 'Deadline task tidak boleh kurang dari hari ini.',
+            ]);
+
+            try {
+                $response = $api->reviewUat($proposal, $uat, $validated);
+                if ($response->successful()) {
+                    return redirect()
+                        ->route('pm.uat.detail', $proposal)
+                        ->with('success', $validated['decision'] === 'APPROVED'
+                            ? 'Hasil UAT disetujui. Klien dapat mengesahkan hasilnya.'
+                            : 'Checklist perbaikan telah dibuat menjadi task baru untuk mahasiswa.');
+                }
+
+                return back()->withInput()->with('error', $response->json('message') ?? 'Pemeriksaan UAT gagal disimpan.');
+            } catch (\Throwable $e) {
+                return back()->withInput()->with('error', 'Tidak dapat terhubung ke server backend: ' . $e->getMessage());
+            }
+        })->whereNumber('proposal')->whereNumber('uat')->name('uat.review');
     });
 
     // Jurusan uses the same proposal workflow and backend master data as clients.
@@ -1794,8 +1972,6 @@ Route::middleware('auth.api')->group(function () {
                 'maintenance_warranty_months' => ['nullable', 'integer', 'min:0'],
                 'maintenance_notes' => ['nullable', 'string'],
                 'repository_url' => ['nullable', 'url', 'max:255'],
-                'access_email' => ['nullable', 'string', 'max:255'],
-                'access_password' => ['nullable', 'string', 'max:255'],
             ];
 
             if ($isSourceCode) {
@@ -1815,6 +1991,10 @@ Route::middleware('auth.api')->group(function () {
             try {
                 $payload = $validated;
                 unset($payload['documentation_file'], $payload['user_manual_file']);
+
+                if (!$isSourceCode) {
+                    $payload['repository_url'] = null;
+                }
 
                 $files = [];
                 if ($request->hasFile('documentation_file')) {
@@ -1859,9 +2039,15 @@ Route::middleware('auth.api')->group(function () {
                     return back()->with('error', $response->json('message') ?? 'PDF BAST belum tersedia.');
                 }
 
+                $disposition = $response->header('Content-Disposition');
+                $filename = 'bast-' . $proposal . '.pdf';
+                if ($disposition && preg_match('/filename="?([^"]+)"?/', $disposition, $m)) {
+                    $filename = $m[1];
+                }
+
                 return response($response->body(), 200, [
                     'Content-Type' => $response->header('Content-Type') ?? 'application/pdf',
-                    'Content-Disposition' => $response->header('Content-Disposition') ?? 'attachment; filename="bast-' . $proposal . '.pdf"',
+                    'Content-Disposition' => 'attachment; filename="' . $filename . '"',
                 ]);
             } catch (\Throwable $exception) {
                 \Illuminate\Support\Facades\Log::error('Gagal mengunduh PDF BAST: ' . $exception->getMessage(), [
@@ -2444,17 +2630,24 @@ Route::middleware('auth.api')->group(function () {
             $allProposals = [];
             $error = null;
 
+            $normalizeProofUrl = static function (?string $url): ?string {
+                if (!$url) {
+                    return null;
+                }
+                if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+                    return $url;
+                }
+                $baseUrl = rtrim(config('services.backend_api.url') ?? env('BACKEND_API_URL', 'http://127.0.0.1:8000/api/v1'), '/');
+                $baseHost = preg_replace('#/api/v1$#', '', $baseUrl);
+                return $baseHost . '/storage/' . ltrim($url, '/');
+            };
+
             try {
                 $resPending = $api->getPendingPayments();
                 if ($resPending->successful() && is_array($resPending->json('data'))) {
                     $pendingPayments = $resPending->json('data');
                     foreach ($pendingPayments as &$p) {
-                        $proofUrl = $p['proof_url'] ?? null;
-                        if ($proofUrl && !str_starts_with($proofUrl, 'http')) {
-                            $baseUrl = rtrim(config('services.backend_api.url') ?? env('BACKEND_API_URL', 'http://127.0.0.1:8000/api/v1'), '/');
-                            $baseHost = preg_replace('#/api/v1$#', '', $baseUrl);
-                            $p['proof_url'] = $baseHost . '/storage/' . ltrim($proofUrl, '/');
-                        }
+                        $p['proof_url'] = $normalizeProofUrl($p['proof_url'] ?? null);
                     }
                     unset($p);
                 }
@@ -2463,16 +2656,20 @@ Route::middleware('auth.api')->group(function () {
             }
 
             try {
-                $resPayments = $api->get('payments');
+                $resPayments = $api->getAllPayments();
                 if ($resPayments->successful() && is_array($resPayments->json('data'))) {
                     $allPayments = $resPayments->json('data');
+                    foreach ($allPayments as &$p) {
+                        $p['proof_url'] = $normalizeProofUrl($p['proof_url'] ?? null);
+                    }
+                    unset($p);
                 }
             } catch (\Throwable) {
                 $allPayments = [];
             }
 
             try {
-                $resAll = $api->get('proposals');
+                $resAll = $api->getProposals();
                 if ($resAll->successful() && is_array($resAll->json())) {
                     $allProposals = $resAll->json();
                 }
@@ -2805,7 +3002,10 @@ Route::middleware('auth.api')->group(function () {
                 'corrections.*.item_id' => ['required', 'integer', 'distinct'],
                 'corrections.*.note' => ['required', 'string', 'max:5000'],
                 'corrections.*.assigned_student_id' => ['required', 'integer'],
-                'corrections.*.due_date' => ['nullable', 'date'],
+                'corrections.*.due_date' => ['required', 'date', 'after_or_equal:today'],
+            ], [
+                'corrections.*.due_date.required' => 'Deadline task perbaikan wajib diisi.',
+                'corrections.*.due_date.after_or_equal' => 'Deadline task tidak boleh kurang dari hari ini.',
             ]);
 
             try {
@@ -2894,6 +3094,7 @@ Route::middleware('auth.api')->group(function () {
             $proposalData = [];
             $tickets      = [];
             $extReqs      = [];
+            $modules      = [];
             $error        = null;
 
             try {
@@ -2916,6 +3117,12 @@ Route::middleware('auth.api')->group(function () {
                         $raw = $eRes->json('data') ?? $eRes->json();
                         $extReqs = is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [];
                     }
+
+                    $mRes = $api->get("proposals/{$proposal}/modules");
+                    if ($mRes->successful()) {
+                        $raw = $mRes->json('data') ?? $mRes->json();
+                        $modules = is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [];
+                    }
                 }
             } catch (\Throwable $e) {
                 $error = 'Tidak dapat terhubung ke backend: ' . $e->getMessage();
@@ -2926,43 +3133,38 @@ Route::middleware('auth.api')->group(function () {
                 'proposal' => $proposalData,
                 'tickets'  => $tickets,
                 'extReqs'  => $extReqs,
+                'modules'  => $modules,
                 'error'    => $error,
             ]);
         })->whereNumber('proposal')->name('maintenance.detail');
 
-        // Tiket inisiatif dari tefa (store)
-        Route::post('/maintenance/{proposal}/tickets', function (Request $request, ApiService $api, int $proposal) {
-            $validated = $request->validate([
-                'title'       => ['required', 'string', 'max:255'],
-                'description' => ['nullable', 'string'],
-                'priority'    => ['nullable', 'in:low,medium,high'],
-            ]);
-
-            try {
-                $response = $api->post("proposals/{$proposal}/maintenance-tickets", $validated);
-
-                if ($response->successful()) {
-                    return redirect()
-                        ->route('pengurus-tefa.maintenance.detail', $proposal)
-                        ->with('success', 'Catatan maintenance berhasil ditambahkan. Klien telah dinotifikasi.');
-                }
-
-                return back()->withInput()->with('error', $response->json('message') ?? 'Gagal menambahkan catatan.');
-            } catch (\Throwable $e) {
-                return back()->withInput()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
-            }
-        })->whereNumber('proposal')->name('maintenance.ticket.store');
-
-        // Update tiket (balas + status)
+        // Update tiket (balas + status respons penanganan oleh Pengurus TeFa)
         Route::patch('/maintenance/{proposal}/tickets/{ticket}', function (Request $request, ApiService $api, int $proposal, int $ticket) {
             $validated = $request->validate([
                 'status'           => ['nullable', 'in:open,in_progress,resolved'],
                 'resolution_notes' => ['nullable', 'string'],
                 'priority'         => ['nullable', 'in:low,medium,high'],
+                'resolution_image' => ['nullable', 'image', 'max:10240'],
             ]);
 
             try {
-                $response = $api->patch("proposals/{$proposal}/maintenance-tickets/{$ticket}", $validated);
+                $payload = [
+                    'status'           => $validated['status'] ?? null,
+                    'resolution_notes' => $validated['resolution_notes'] ?? null,
+                    'priority'         => $validated['priority'] ?? null,
+                ];
+
+                if ($request->hasFile('resolution_image')) {
+                    $response = $api->sendWithFile(
+                        "proposals/{$proposal}/maintenance-tickets/{$ticket}",
+                        'resolution_image',
+                        $request->file('resolution_image'),
+                        $payload,
+                        'PATCH'
+                    );
+                } else {
+                    $response = $api->patch("proposals/{$proposal}/maintenance-tickets/{$ticket}", $payload);
+                }
 
                 if ($response->successful()) {
                     return redirect()
@@ -2979,8 +3181,10 @@ Route::middleware('auth.api')->group(function () {
         // Review extension request
         Route::patch('/maintenance/{proposal}/extensions/{extReq}/review', function (Request $request, ApiService $api, int $proposal, int $extReq) {
             $validated = $request->validate([
-                'decision'       => ['required', 'in:approved,rejected'],
-                'reviewer_notes' => ['nullable', 'string', 'max:1000'],
+                'decision'               => ['required', 'in:approved,rejected'],
+                'price'                  => ['nullable', 'numeric', 'min:0'],
+                'payment_deadline_hours' => ['nullable', 'integer', 'min:1'],
+                'reviewer_notes'         => ['nullable', 'string', 'max:1000'],
             ]);
 
             try {
@@ -2988,7 +3192,7 @@ Route::middleware('auth.api')->group(function () {
 
                 if ($response->successful()) {
                     $msg = $validated['decision'] === 'approved'
-                        ? 'Perpanjangan disetujui. Masa garansi proyek telah diperbarui dan klien telah dinotifikasi.'
+                        ? 'Penawaran harga maintenance berhasil dikirim ke klien. Menunggu persetujuan & pembayaran klien.'
                         : 'Permintaan perpanjangan ditolak. Klien telah dinotifikasi.';
                     return redirect()
                         ->route('pengurus-tefa.maintenance.detail', $proposal)
@@ -3000,6 +3204,39 @@ Route::middleware('auth.api')->group(function () {
                 return back()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
             }
         })->whereNumber('proposal')->whereNumber('extReq')->name('maintenance.ext.review');
+
+        // Review pengajuan modul tambahan (setujui -> terbitkan tagihan, atau tolak dengan alasan)
+        Route::patch('/maintenance/{proposal}/modules/{module}/review', function (Request $request, ApiService $api, int $proposal, int $module) {
+            $validated = $request->validate([
+                'decision'       => ['required', 'in:approved,rejected'],
+                'price'          => ['nullable', 'numeric', 'min:0'],
+                'reviewer_notes' => ['required_if:decision,rejected', 'nullable', 'string', 'max:1000'],
+            ], [
+                'reviewer_notes.required_if' => 'Alasan penolakan wajib diisi agar klien mengetahui penyebabnya.',
+            ]);
+
+            try {
+                $response = $api->patch("proposals/{$proposal}/modules/{$module}/review", $validated);
+
+                if ($response->successful()) {
+                    $msg = $validated['decision'] === 'approved'
+                        ? 'Modul tambahan disetujui. Tagihan pembayaran telah diterbitkan untuk klien.'
+                        : 'Pengajuan modul tambahan ditolak. Klien telah dinotifikasi beserta alasannya.';
+                    return redirect()
+                        ->route('pengurus-tefa.maintenance.detail', $proposal)
+                        ->with('success', $msg);
+                }
+
+                $errors = $response->json('errors');
+                if (is_array($errors) && !empty($errors)) {
+                    return back()->withInput()->withErrors($errors);
+                }
+
+                return back()->with('error', $response->json('message') ?? 'Gagal memproses pengajuan modul.');
+            } catch (\Throwable $e) {
+                return back()->with('error', 'Tidak dapat terhubung ke server: ' . $e->getMessage());
+            }
+        })->whereNumber('proposal')->whereNumber('module')->name('maintenance.module.review');
 
     });
 });
