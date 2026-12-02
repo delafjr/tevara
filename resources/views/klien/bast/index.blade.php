@@ -10,10 +10,10 @@
 @php
     $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
 @endphp
-<div class="flex min-h-screen">
+<div class="flex min-h-screen overflow-x-hidden">
     <x-sidebar active="bast" />
 
-    <div class="ml-64 flex min-h-screen flex-1 flex-col">
+    <div class="ml-64 flex min-h-screen flex-1 flex-col min-w-0 overflow-x-hidden">
         <main class="flex-1 px-8 py-7 space-y-6"
               x-data="{
                   searchQuery: '',

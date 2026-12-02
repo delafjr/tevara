@@ -87,6 +87,24 @@
         }
     }
 
+    // Label status dalam bahasa Indonesia.
+    $statusId = function (string $status): string {
+        $s = strtolower(trim($status));
+
+        return match ($s) {
+            'active', 'berjalan', 'in progress' => 'Berjalan',
+            'testing', 'uji', 'pengujian' => 'Pengujian',
+            'completed', 'selesai', 'done' => 'Selesai',
+            'handover', 'serah terima' => 'Serah Terima',
+            'rejected', 'ditolak' => 'Ditolak',
+            'cancelled', 'dibatalkan' => 'Dibatalkan',
+            'proposal', 'pengajuan' => 'Pengajuan',
+            'review', 'ditinjau' => 'Ditinjau',
+            'maintenance', 'pemeliharaan' => 'Pemeliharaan',
+            default => ucfirst(str_replace('_', ' ', $s)),
+        };
+    };
+
     $statusColors = [
         'active' => '#0B3B82',
         'testing' => '#F59E0B',
@@ -101,7 +119,7 @@
     $statusChart = [];
     foreach ($statusCounts as $key => $count) {
         $statusChart[] = [
-            'label' => ucfirst($key),
+            'label' => $statusId($key),
             'color' => $statusColors[$key] ?? '#94A3B8',
             'count' => $count,
         ];
@@ -276,7 +294,7 @@
                                     </td>
                                     <td class="px-3 py-3.5">
                                         <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full {{ $statusStyle($projectStatus) }}">
-                                            {{ $projectStatus }}
+                                            {{ $statusId($projectStatus) }}
                                         </span>
                                     </td>
                                     <td class="px-3 py-3.5 w-32">
@@ -415,6 +433,125 @@
 
                 </div>{{-- /right col --}}
             </div>{{-- /bottom grid --}}
+
+            {{-- ── PEMANTAUAN PROJEK ── --}}
+            @php
+                $monitorProjects = $projectsList;
+                $monitorTotal    = count($monitorProjects);
+                $monitorAvg      = $monitorTotal > 0
+                    ? (int) round(array_sum(array_map(fn ($p) => (int) ($p['progress'] ?? 0), $monitorProjects)) / $monitorTotal)
+                    : 0;
+                $monitorWarning  = count(array_filter($monitorProjects, fn ($p) => (int) ($p['progress'] ?? 0) < 50));
+                $monitorLate     = count(array_filter(
+                    $monitorProjects,
+                    fn ($p) => !empty($p['deadline']) && strtotime($p['deadline']) < time() && (int) ($p['progress'] ?? 0) < 100
+                ));
+
+                $upcomingDeadlines = collect($monitorProjects)
+                    ->filter(fn ($p) => !empty($p['deadline']))
+                    ->sortBy('deadline')
+                    ->take(5);
+
+                $pmWorkload = collect($monitorProjects)
+                    ->filter(fn ($p) => !empty($p['pm_name']) && $p['pm_name'] !== '—')
+                    ->groupBy('pm_name')
+                    ->map(fn ($group, $pm) => [
+                        'pm'     => $pm,
+                        'projek' => $group->count(),
+                        'mhs'    => (int) $group->sum('student_count'),
+                    ])
+                    ->sortByDesc('projek')
+                    ->values();
+            @endphp
+
+            <div class="space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-[#1E293B] text-[15px]">Pemantauan Projek</h2>
+                        <p class="text-xs text-[#64748B] mt-0.5">Progres, target deadline, dan beban project manager</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                        <span class="px-2.5 py-1 rounded-full bg-[#EAF3FF] text-[#0B3B82]">{{ $monitorTotal }} projek dipantau</span>
+                        <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">{{ $monitorWarning }} perlu perhatian</span>
+                        <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700">{{ $monitorLate }} terlambat</span>
+                        <span class="px-2.5 py-1 rounded-full bg-green-50 text-green-700">Rata-rata {{ $monitorAvg }}%</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+                    {{-- Target Deadline Terdekat --}}
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                        <div class="mb-4">
+                            <h3 class="font-bold text-[#1E293B] text-[15px]">Target Deadline Terdekat</h3>
+                            <p class="text-xs text-[#64748B] mt-0.5">Berdasarkan tanggal target projek</p>
+                        </div>
+
+                        <div class="space-y-0">
+                            @forelse($upcomingDeadlines as $dl)
+                                @php
+                                    $deadlineDate = \Carbon\Carbon::parse($dl['deadline']);
+                                    $daysLeft     = (int) now()->startOfDay()->diffInDays($deadlineDate->copy()->startOfDay(), false);
+                                    $isOverdue    = $daysLeft < 0;
+                                    $badgeColor   = $isOverdue ? '#DC2626' : ($daysLeft <= 14 ? '#F59E0B' : '#16A34A');
+                                    $sisaText     = $isOverdue
+                                        ? abs($daysLeft) . ' hari terlewat'
+                                        : ($daysLeft === 0 ? 'Jatuh tempo hari ini' : $daysLeft . ' hari lagi');
+                                @endphp
+                                <div class="flex items-center justify-between gap-3 py-3 border-b border-slate-50 last:border-0">
+                                    <div class="min-w-0">
+                                        <p class="text-[13px] font-semibold text-[#1E293B] leading-tight truncate">{{ $dl['title'] ?? '-' }}</p>
+                                        <p class="text-[11px] text-slate-400 mt-0.5">{{ $deadlineDate->translatedFormat('d M Y') }} · {{ $dl['pm_name'] ?? 'PM belum ditugaskan' }}</p>
+                                    </div>
+                                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap"
+                                          style="background: {{ $badgeColor }}15; color: {{ $badgeColor }}">
+                                        {{ $sisaText }}
+                                    </span>
+                                </div>
+                            @empty
+                                <p class="text-xs text-slate-400 py-6 text-center">Belum ada target deadline tercatat.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    {{-- Beban Project Manager --}}
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                        <div class="mb-4">
+                            <h3 class="font-bold text-[#1E293B] text-[15px]">Beban Project Manager</h3>
+                            <p class="text-xs text-[#64748B] mt-0.5">Jumlah projek dan mahasiswa yang ditangani</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            @forelse($pmWorkload as $item)
+                                @php
+                                    $parts    = preg_split('/\s+/', trim($item['pm']));
+                                    $initials = strtoupper(substr($parts[0] ?? 'P', 0, 1)) . strtoupper(substr($parts[1] ?? '', 0, 1));
+                                    $barWidth = min($item['projek'] * 25, 100);
+                                @endphp
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5 gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <div class="w-6 h-6 rounded-full bg-[#0B3B82]/10 flex items-center justify-center text-[9px] font-bold text-[#0B3B82] flex-shrink-0">{{ $initials }}</div>
+                                            <span class="text-[12px] font-semibold text-[#1E293B] truncate">{{ $item['pm'] }}</span>
+                                        </div>
+                                        <div class="text-right whitespace-nowrap">
+                                            <span class="text-[11px] font-bold text-[#0B3B82]">{{ $item['projek'] }} projek</span>
+                                            <span class="text-[11px] text-slate-400 ml-1">{{ $item['mhs'] }} mahasiswa</span>
+                                        </div>
+                                    </div>
+                                    <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full rounded-full bg-[#0B3B82]" style="width: {{ $barWidth }}%"></div>
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="text-xs text-slate-400 py-6 text-center">Belum ada PM yang ditugaskan pada projek berjalan.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
+                </div>
+            </div>
 
             {{-- Script pencarian live nama project --}}
             <script>
