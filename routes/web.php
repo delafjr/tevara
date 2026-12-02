@@ -3001,27 +3001,8 @@ Route::middleware('auth.api')->group(function () {
             }
         })->whereNumber('proposal')->name('uat.status-testing');
 
-        Route::get('/monitoring', function (ApiService $api) {
-            $dashboardData = [];
-            $error = null;
-
-            try {
-                $response = $api->get('tefa/dashboard');
-                if ($response->successful()) {
-                    $dashboardData = $response->json('data', []);
-                } else {
-                    $error = $response->json('message') ?? 'Gagal memuat data monitoring.';
-                }
-            } catch (\Throwable $e) {
-                $error = 'Tidak dapat terhubung ke backend: ' . $e->getMessage();
-            }
-
-            return view('pengurus-tefa.monitoring', [
-                'user'      => session('user'),
-                'dashboard' => $dashboardData,
-                'error'     => $error,
-            ]);
-        })->name('monitoring');
+        // Halaman monitoring sudah digabung ke dashboard pengurus TeFa.
+        Route::get('/monitoring', fn () => redirect()->route('dashboard'))->name('monitoring');
 
         // ── Maintenance & Garansi (Pengurus TeFa) ─────────────────
         Route::get('/maintenance', function (ApiService $api) {
