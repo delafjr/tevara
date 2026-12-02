@@ -106,9 +106,6 @@
                             <label for="password" class="block text-sm font-bold text-[#0B254A]">
                                 Kata Sandi<span class="text-red-500">*</span>
                             </label>
-                            <a href="#" class="text-sm font-bold text-[#0B3B82] hover:underline">
-                                Lupa kata sandi?
-                            </a>
                         </div>
                         <div class="relative">
                             <input :type="showPassword ? 'text' : 'password'" 

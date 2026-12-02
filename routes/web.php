@@ -105,15 +105,6 @@ Route::prefix('auth')->group(function () use ($googleAuthHandler) {
 
     Route::post('/google', $googleAuthHandler)->name('auth.google');
 
-    Route::get('/register', fn () => view('auth.register'))->name('register');
-    Route::post('/register', function (Request $request) {
-        $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required|min:8',
-        ]);
-        return redirect('/dashboard');
-    });
-
     Route::match(['get', 'post'], '/logout', function (Request $request) {
         if ($request->isMethod('get')) {
             return redirect()->route('login');

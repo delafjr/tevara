@@ -111,8 +111,8 @@
 </header>
 
 {{-- Hero Section --}}
-<section class="pt-6 pb-10 sm:pt-8 sm:pb-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<section class="pt-6 pb-12 sm:pt-8 sm:pb-16 lg:min-h-[calc(100vh-4rem)] lg:flex lg:items-center">
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-sm px-6 py-7 sm:px-8 sm:py-9">
             {{-- Decorative gradient --}}
             <div class="absolute inset-y-0 right-0 w-2/3 bg-gradient-to-r from-white via-[#EAF3FF] to-[#FFF6E0] opacity-60 pointer-events-none"></div>
@@ -293,7 +293,7 @@
 </section>
 
 {{-- Section: Tentang TeFa Polines --}}
-<section id="tentang" class="scroll-mt-20 pb-10 sm:pb-12">
+<section id="tentang" class="scroll-mt-24 pb-14 sm:pb-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto space-y-2.5">
             <span class="inline-flex items-center gap-1.5 bg-[#EAF3FF] text-[#0B3B82] text-[10px] font-bold tracking-wide uppercase px-2.5 py-1 rounded-full">
@@ -307,7 +307,7 @@
             </p>
         </div>
 
-        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:border-[#0B3B82]/30 hover:shadow-md transition-all">
                 <div class="w-11 h-11 rounded-xl bg-[#0B3B82] text-white flex items-center justify-center mb-4">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -348,7 +348,7 @@
 </section>
 
 {{-- Section: Interactive Workflow / Alur Kerja (Alpine.js) --}}
-<section id="alur-kerja" class="scroll-mt-20 pb-10 sm:pb-12"
+<section id="alur-kerja" class="scroll-mt-24 pb-14 sm:pb-20"
          x-data="{
             activeStep: 1,
             steps: [
@@ -467,7 +467,7 @@
 </section>
 
 {{-- Section: Interactive Scope / Category Calculator --}}
-<section id="simulasi" class="scroll-mt-20 pb-10 sm:pb-12"
+<section id="simulasi" class="scroll-mt-24 pb-14 sm:pb-20"
          x-data="{
             category: 'web',
             scale: 'medium',
@@ -519,7 +519,7 @@
             </p>
         </div>
 
-        <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {{-- Controls --}}
             <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6">
                 {{-- Category selection --}}
@@ -646,7 +646,7 @@
 </section>
 
 {{-- Section: Ekosistem Multi-Peran --}}
-<section id="peran" class="scroll-mt-20 pb-10 sm:pb-12">
+<section id="peran" class="scroll-mt-24 pb-14 sm:pb-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto space-y-2.5">
             <span class="inline-flex items-center gap-1.5 bg-[#EAF3FF] text-[#0B3B82] text-[10px] font-bold tracking-wide uppercase px-2.5 py-1 rounded-full">
@@ -660,7 +660,7 @@
             </p>
         </div>
 
-        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {{-- Card 1: Klien --}}
             <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all">
                 <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-[#EAF3FF] text-[#0B3B82] mb-3.5">Mitra Klien</span>
@@ -701,7 +701,7 @@
 </section>
 
 {{-- Section: FAQ Accordion (Alpine.js) --}}
-<section id="faq" class="scroll-mt-20 pb-10 sm:pb-12"
+<section id="faq" class="scroll-mt-24 pb-14 sm:pb-20"
          x-data="{
             openFaq: null,
             toggle(i) {
@@ -721,7 +721,7 @@
             </p>
         </div>
 
-        <div class="mt-8 space-y-3">
+        <div class="mt-10 space-y-3">
             {{-- FAQ 1 --}}
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden transition-all">
                 <button type="button"
@@ -794,7 +794,7 @@
 </section>
 
 {{-- Call to Action Card --}}
-<section class="pb-12">
+<section class="pb-16 sm:pb-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="rounded-2xl bg-gradient-to-r from-[#0B3B82] via-[#16438D] to-[#0B3B82] text-white p-7 sm:p-10 text-center relative overflow-hidden shadow-sm">
             <div class="absolute inset-0 bg-[radial-gradient(#FFB800_1px,transparent_1px)] [background-size:20px_20px] opacity-15 pointer-events-none"></div>
@@ -832,7 +832,7 @@
 </section>
 
 {{-- Footer --}}
-<footer class="bg-white border-t border-slate-100 py-10">
+<footer class="bg-white border-t border-slate-100 py-12 sm:py-14">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div class="md:col-span-2 space-y-3.5">
