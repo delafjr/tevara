@@ -8,6 +8,7 @@
 </head>
 <body class="min-h-screen bg-[#F4F7FB] font-sans text-[#1E293B] antialiased">
 @php
+    $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
     $proposal = $handover['proposal'];
     $latestUat = $handover['latest_uat'] ?? [];
     $warrantyMonths = $proposal['warranty_months'] ?? null;
@@ -19,7 +20,7 @@
     <x-sidebar active="bast" />
 
     <main class="ml-64 flex-1 space-y-6 p-8">
-        <a href="{{ route('klien.bast') }}" class="text-sm font-semibold text-[#0B3B82] hover:underline">&larr; Kembali ke daftar BAST</a>
+        <a href="{{ route($routePrefix . '.bast') }}" class="text-sm font-semibold text-[#0B3B82] hover:underline">&larr; Kembali ke daftar BAST</a>
 
         @if($error)
             <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">{{ $error }}</div>
@@ -83,7 +84,7 @@
                         <div>
                             <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ $label }}</dt>
                             @if($field === 'documentation_url' && !filter_var($proposal[$field], FILTER_VALIDATE_URL))
-                                <dd class="mt-1 text-sm"><a class="text-[#0B3B82] hover:underline" href="{{ route('klien.projek-saya.bast.documentation', $proposal['id']) }}">Unduh dokumentasi API</a></dd>
+                                <dd class="mt-1 text-sm"><a class="text-[#0B3B82] hover:underline" href="{{ route($routePrefix . '.projek-saya.bast.documentation', $proposal['id']) }}">Unduh dokumentasi API</a></dd>
                             @else
                                 <dd class="mt-1 break-all text-sm"><a class="text-[#0B3B82] hover:underline" href="{{ $proposal[$field] }}" target="_blank" rel="noopener noreferrer">{{ $proposal[$field] }}</a></dd>
                             @endif
@@ -93,7 +94,7 @@
                 @if(!empty($proposal['user_manual_file_url']) || !empty($proposal['user_manual_url']))
                     <div>
                         <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">Panduan Pengguna</dt>
-                        <dd class="mt-1 text-sm"><a class="text-[#0B3B82] hover:underline" href="{{ route('klien.projek-saya.bast.user-manual', $proposal['id']) }}">Unduh panduan pengguna</a></dd>
+                        <dd class="mt-1 text-sm"><a class="text-[#0B3B82] hover:underline" href="{{ route($routePrefix . '.projek-saya.bast.user-manual', $proposal['id']) }}">Unduh panduan pengguna</a></dd>
                     </div>
                 @endif
                 @if(!empty($proposal['handover_notes']))
@@ -106,7 +107,7 @@
         </section>
 
         @if($canApprove)
-            <form method="POST" action="{{ route('klien.bast.approve', $proposal['id']) }}" class="space-y-4 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+            <form method="POST" action="{{ route($routePrefix . '.bast.approve', $proposal['id']) }}" class="space-y-4 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
                 @csrf
                 <h2 class="text-lg font-bold">Persetujuan BAST</h2>
                 <div>

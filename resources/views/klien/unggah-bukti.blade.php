@@ -13,6 +13,7 @@
 <body class="bg-[#F1F5F9] font-sans text-[#1E293B] antialiased min-h-screen">
 
 @php
+    $routePrefix = request()->routeIs('jurusan.*') ? 'jurusan' : 'klien';
     $user = $user ?? session('user', []);
     $userName = $user['name'] ?? 'Budi Santoso';
     $proposalCode = $proposal['proposal_code'] ?? ('PRJ-' . ($proposal['id'] ?? '-'));
@@ -75,7 +76,7 @@
 
             {{-- Breadcrumb Navigation --}}
             <div class="flex items-center justify-between gap-4">
-                <a href="{{ route('klien.tagihan') }}"
+                <a href="{{ route($routePrefix . '.tagihan') }}"
                    class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[#0B3B82] transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
@@ -201,7 +202,7 @@
                 {{-- Kolom Kanan (7 Kolom): Formulir Bukti Transfer --}}
                 <div class="lg:col-span-7">
                     <form method="POST"
-                          action="{{ route('klien.tagihan.upload-proof', ['proposal' => $proposal['id'], 'payment' => $payment['id']]) }}"
+                          action="{{ route($routePrefix . '.tagihan.upload-proof', ['proposal' => $proposal['id'], 'payment' => $payment['id']]) }}"
                           enctype="multipart/form-data"
                           class="bg-white rounded-3xl border border-slate-100 shadow-xs p-8 space-y-6">
                         @csrf
@@ -307,7 +308,7 @@
 
                         {{-- Action Buttons --}}
                         <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                            <a href="{{ route('klien.tagihan') }}"
+                            <a href="{{ route($routePrefix . '.tagihan') }}"
                                class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">
                                 Batal
                             </a>

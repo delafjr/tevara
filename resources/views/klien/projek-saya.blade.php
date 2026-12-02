@@ -140,7 +140,7 @@
                 <div class="relative z-10">
                     <span class="inline-flex items-center gap-1.5 bg-[#EAF3FF] text-[#0B3B82] text-[10px] font-bold tracking-wide uppercase px-2.5 py-1 rounded-full mb-2.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#0B3B82]"></span>
-                        Workspace Klien
+                        {{ $routePrefix === 'jurusan' ? 'Workspace Jurusan' : 'Workspace Klien' }}
                     </span>
                     <h1 class="text-2xl font-bold leading-snug text-[#1E293B]">
                         Daftar <span class="text-[#FFB800]">Projek Saya</span>
@@ -235,7 +235,6 @@
             </div>
 
             {{-- == ( Persetujuan BAST - Posisi di bawah 3 card metrik & berdesain highlight ) == --}}
-            @if($routePrefix === 'klien')
             <section class="space-y-3" aria-labelledby="bast-ready-title">
                 @if(count($handoverProjects))
                     {{-- HIGHLIGHT CARD JIKA ADA BAST YANG PERLU DISETUJUI --}}
@@ -297,7 +296,7 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center sm:justify-end flex-shrink-0 pt-2 sm:pt-0">
-                                        <a href="{{ route('klien.projek-saya.bast.review', $handoverProjectItem['id']) }}"
+                                        <a href="{{ route($routePrefix . '.projek-saya.bast.review', $handoverProjectItem['id']) }}"
                                            class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-sm hover:shadow-md transition-all ring-2 ring-emerald-500/20">
                                             <span>Tinjau BAST</span>
                                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -338,7 +337,6 @@
                     </div>
                 @endif
             </section>
-            @endif
 
             {{-- == ( Filter + Tabel Projek Klien - Desain Mirip Pengurus TeFa ) == --}}
             @php
@@ -411,7 +409,7 @@
                             <tr class="hover:bg-slate-50/60 transition-colors"
                                 x-show="(statusFilter === 'Semua Status' || statusFilter.toLowerCase() === '{{ $statusKey }}' || (statusFilter === 'Improvement' && {{ $isRevision ? 'true' : 'false' }})) && (!search || '{{ strtolower(addslashes($p['title'] ?? '')) }}'.includes(search.toLowerCase()) || '{{ strtolower(addslashes($code)) }}'.includes(search.toLowerCase()))">
                                 <td class="px-6 py-3.5">
-                                    <a href="{{ route('klien.projek-saya.detail', $p['id']) }}" class="font-semibold text-[#1E293B] hover:text-[#0B3B82] text-[13px] leading-tight block transition-colors">
+                                    <a href="{{ route($routePrefix . '.projek-saya.detail', $p['id']) }}" class="font-semibold text-[#1E293B] hover:text-[#0B3B82] text-[13px] leading-tight block transition-colors">
                                         {{ $p['title'] ?? 'Proyek Tanpa Judul' }}
                                     </a>
                                     <p class="text-[11px] text-slate-400 mt-0.5 capitalize">
@@ -453,12 +451,12 @@
                                                 || !empty($p['uat_latest_id']);
                                         @endphp
                                         @if($canAccessUat)
-                                            <a href="{{ route('klien.projek-saya.uat', $p['id']) }}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-[11px] font-bold transition-all" title="Buka Lembar UAT">
+                                            <a href="{{ route($routePrefix . '.projek-saya.uat', $p['id']) }}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-[11px] font-bold transition-all" title="Buka Lembar UAT">
                                                 <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
                                                 <span>UAT</span>
                                             </a>
                                         @endif
-                                        <a href="{{ route('klien.projek-saya.detail', $p['id']) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAF3FF] text-[#0B3B82] hover:bg-[#0B3B82] hover:text-white text-[11px] font-bold transition-all" title="Lihat Detail Projek">
+                                        <a href="{{ route($routePrefix . '.projek-saya.detail', $p['id']) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAF3FF] text-[#0B3B82] hover:bg-[#0B3B82] hover:text-white text-[11px] font-bold transition-all" title="Lihat Detail Projek">
                                             <span>Detail</span>
                                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                                         </a>

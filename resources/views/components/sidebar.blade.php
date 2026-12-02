@@ -103,9 +103,11 @@
         ],
         'jurusan' => [
             ['id' => 'dashboard',    'label' => 'Dashboard',             'icon' => 'dashboard',      'href' => route('dashboard')],
-            ['id' => 'ajukan-projek','label' => 'Ajukan Projek',        'icon' => 'ajukan-projek',  'href' => route('jurusan.ajukan-proyek')],
-            ['id' => 'projek-saya',  'label' => 'Projek Saya',          'icon' => 'project',        'href' => route('jurusan.projek-saya')],
-            ['id' => 'tagihan',      'label' => 'Tagihan & Pembayaran', 'icon' => 'tagihan',        'href' => route('jurusan.tagihan')],
+            ['id' => 'ajukan-projek','label' => 'Ajukan Projek',         'icon' => 'ajukan-projek',  'href' => route('jurusan.ajukan-proyek')],
+            ['id' => 'projek-saya',  'label' => 'Projek Saya',           'icon' => 'project',        'href' => route('jurusan.projek-saya')],
+            ['id' => 'bast',         'label' => 'BAST & Serah Terima',   'icon' => 'proposal',       'href' => route('jurusan.bast')],
+            ['id' => 'tagihan',      'label' => 'Tagihan & Pembayaran',  'icon' => 'tagihan',        'href' => route('jurusan.tagihan')],
+            ['id' => 'maintenance',  'label' => 'Garansi & Maintenance', 'icon' => 'maintenance',    'href' => route('jurusan.maintenance')],
         ],
     ];
 

@@ -88,7 +88,7 @@ class DashboardAccessTest extends TestCase
         $this->withSession($session)->get(route('jurusan.projek-saya'))
             ->assertOk()
             ->assertSee('Daftar Projek Saya')
-            ->assertSee('Belum ada proyek aktif.')
+            ->assertSee('Belum ada projek yang terdaftar di database.')
             ->assertDontSee('Sistem Monitoring Rantai Pasok Terpadu');
 
         $this->withSession($session)->get(route('jurusan.tagihan'))
@@ -180,14 +180,10 @@ class DashboardAccessTest extends TestCase
         ])->get('/dashboard');
 
         $response->assertOk()
-            ->assertSee('Preview data demo')
-            ->assertSee('Sistem Informasi UMKM')
-            ->assertSee('Smart Farming IoT')
-            ->assertSee('Website Company Profile')
-            ->assertSee('IoT &amp; Embedded', false)
-            ->assertSee('15')
-            ->assertSee('75%')
-            ->assertSee('100%');
+            ->assertSee('Project yang Saya Kelola')
+            ->assertSee('Anda belum pernah menangani project')
+            ->assertSee('Belum ada data kategori')
+            ->assertDontSee('Preview data demo');
     }
 
     public function test_pm_can_access_project_and_task_timeline_pages(): void
@@ -279,8 +275,9 @@ class DashboardAccessTest extends TestCase
             'active_role' => 'dosen',
         ])->get(route('pm.project'));
 
-        $projectResponse->assertOk();
-        $projectResponse->assertSee('PRJ-2026/044');
+        $projectResponse->assertOk()
+            ->assertSee('Belum ada proyek terdaftar')
+            ->assertDontSee('PRJ-2026/044');
 
         $teamResponse = $this->withSession([
             'api_token' => 'dummy-token',
@@ -293,8 +290,9 @@ class DashboardAccessTest extends TestCase
             'active_role' => 'dosen',
         ])->get(route('pm.anggota-tim'));
 
-        $teamResponse->assertOk();
-        $teamResponse->assertSee('PRJ-DEMO-001');
+        $teamResponse->assertOk()
+            ->assertSee('Belum ada proyek terdaftar')
+            ->assertDontSee('PRJ-DEMO-001');
 
         $taskResponse = $this->withSession([
             'api_token' => 'dummy-token',
@@ -307,8 +305,8 @@ class DashboardAccessTest extends TestCase
             'active_role' => 'dosen',
         ])->get(route('pm.task-timeline'));
 
-        $taskResponse->assertOk();
-        $taskResponse->assertSee('Preview data demo')
-            ->assertSee('Sistem Informasi Pengelolaan UMKM');
+        $taskResponse->assertOk()
+            ->assertSee('Belum Ada Proyek yang Dikelola')
+            ->assertDontSee('Preview data demo');
     }
 }
