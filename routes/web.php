@@ -585,7 +585,13 @@ Route::middleware('auth.api')->group(function () {
                     ]);
                 }
 
-                $projects = $response->json('data') ?? $response->json();
+                $rawProjects = $response->json('data') ?? $response->json();
+                $projects = array_values(array_filter($projects ?? [], function ($p) {
+                    $status = strtolower($p['status'] ?? '');
+                    $uatRes = strtolower($p['latest_uat_result'] ?? '');
+                    $isPassed = in_array($uatRes, ['passed', 'lulus']) || $status === 'completed' || !empty($p['bast_prepared']) || !empty($p['client_approved']);
+                    return $isPassed;
+                }));
                 if (!is_array($projects)) {
                     return view('klien.bast.index', [
                         'user' => session('user'),
