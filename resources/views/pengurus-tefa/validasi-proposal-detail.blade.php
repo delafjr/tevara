@@ -45,7 +45,7 @@
         return 'bg-slate-100 text-slate-600 border-slate-200';
     };
 
-    $displayStatus = str_contains(strtolower($status), 'revision') ? 'Improvement (Revisi)' : $status;
+    $displayStatus = \App\Support\StatusLabel::label($status);
 
     $formatRupiah = fn ($value) => 'Rp ' . number_format((float) $value, 0, ',', '.');
     $formatDate = fn ($value) => $value
@@ -115,7 +115,7 @@
                                     {{ $category }}
                                 </span>
                                 <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full border {{ $statusStyle($status) }}">
-                                    {{ $status }}
+                                    {{ $displayStatus }}
                                 </span>
                             </div>
                             <h1 class="text-2xl font-bold leading-snug text-[#1E293B] max-w-3xl">
@@ -268,7 +268,7 @@
                                 </div>
                                 <div class="flex items-center justify-between gap-4">
                                     <span class="text-xs text-slate-400">Status</span>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border {{ $statusStyle($status) }}">{{ $status }}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border {{ $statusStyle($status) }}">{{ $displayStatus }}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-4">
                                     <span class="text-xs text-slate-400">Deadline</span>
@@ -381,7 +381,7 @@
                         </div>
                         @else
                         <div>
-                            <span class="text-xs font-semibold text-slate-500">Status Proposal: {{ $status }}</span>
+                            <span class="text-xs font-semibold text-slate-500">Status Proposal: {{ $displayStatus }}</span>
                         </div>
                         @endif
                     </div>
@@ -433,7 +433,7 @@
                                 Tolak Proposal {{ $proposal['proposal_code'] ?? '' }}
                             </h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Proposal akan diubah statusnya menjadi <span class="font-semibold text-red-600">Ditolak (Rejected)</span>. Notifikasi resmi beserta alasan penolakan akan dikirimkan kepada PIC proposal ini.
+                                Proposal akan diubah statusnya menjadi <span class="font-semibold text-red-600">Ditolak</span>. Notifikasi resmi beserta alasan penolakan akan dikirimkan kepada PIC proposal ini.
                             </p>
                         </div>
                     </div>

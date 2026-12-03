@@ -19,7 +19,7 @@
     $currentStatus = $proposal['status'] ?? '-';
 
     $statusIsRevision = str_contains(strtolower($currentStatus), 'revision');
-    $statusLabel = $statusIsRevision ? 'Improvement (Revisi)' : $currentStatus;
+    $statusLabel = \App\Support\StatusLabel::label($currentStatus);
 @endphp
 
 <div class="flex min-h-screen">
@@ -82,7 +82,7 @@
                             Permintaan Revisi <span class="text-amber-600">Proposal Proyek</span>
                         </h1>
                         <p class="text-sm text-slate-400 mt-1 max-w-2xl leading-relaxed">
-                            Kirimkan catatan perbaikan atau penyesuaian (misalnya harga/anggaran atau ruang lingkup) kepada klien. Klien akan menerima status <strong>Improvement</strong> dan dapat mengubah field yang diminta.
+                            Kirimkan catatan perbaikan atau penyesuaian (misalnya harga/anggaran atau ruang lingkup) kepada klien. Klien akan menerima status <strong>Perlu Revisi</strong> dan dapat mengubah field yang diminta.
                         </p>
                     </div>
                 </div>
@@ -215,7 +215,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/>
                             </svg>
                             <p class="leading-relaxed">
-                                Catatan ini akan otomatis ditampilkan kepada klien saat membuka menu <strong>Detail Projek Saya</strong>. Status proposal akan berubah menjadi <strong>Improvement</strong> dan klien dapat langsung mengedit bagian yang diminta (seperti harga, modul, dsb.) lalu mengirimkannya kembali ke pengurus TEFA.
+                                Catatan ini akan otomatis ditampilkan kepada klien saat membuka menu <strong>Detail Projek Saya</strong>. Status proposal akan berubah menjadi <strong>Perlu Revisi</strong> dan klien dapat langsung mengedit bagian yang diminta (seperti harga, modul, dsb.) lalu mengirimkannya kembali ke pengurus TEFA.
                             </p>
                         </div>
                     </div>

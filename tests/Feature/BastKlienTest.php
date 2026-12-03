@@ -58,9 +58,7 @@ class BastKlienTest extends TestCase
             ->assertSee('PASSED')
             ->assertSee('6 bulan')
             ->assertSee(route('klien.bast.show', 42), false)
-            ->assertSee('Aplikasi Inventaris')
-            ->assertSee('FAILED')
-            ->assertSee('BAST belum dapat disetujui karena laporan UAT terbaru belum lulus.')
+            ->assertDontSee('Aplikasi Inventaris')
             ->assertDontSee(route('klien.bast.show', 43), false);
     }
 

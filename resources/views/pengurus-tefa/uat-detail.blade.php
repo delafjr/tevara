@@ -218,15 +218,15 @@
                             @if($isTesting)
                                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1.5">
                                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                                    Status: Testing (id=8)
+                                    Status: Pengujian
                                 </span>
                             @elseif($isHandover)
                                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                    Status: Handover (id=9)
+                                    Status: Serah Terima
                                 </span>
                             @elseif($isCompleted)
                                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    Status: Selesai / Completed (id=10)
+                                    Status: Selesai
                                 </span>
                             @elseif(strtolower(trim($statusName)) === 'submitted')
                                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-blue-50 text-[#0B3B82] border border-blue-200 inline-flex items-center gap-1.5">
@@ -235,7 +235,7 @@
                                 </span>
                             @else
                                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
-                                    Status: {{ $statusName }} (id={{ $statusId }})
+                                    Status: {{ \App\Support\StatusLabel::label($statusName) }}
                                 </span>
                             @endif
                         </div>
@@ -255,7 +255,7 @@
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
                                     </svg>
-                                    Tandai Masuk Fase Testing
+                                    Tandai Masuk Fase Pengujian
                                 </button>
                             </form>
                         @endif
@@ -280,7 +280,7 @@
                                 <h2 class="text-base font-bold text-emerald-950">Berita Acara UAT Telah Ditandatangani Klien</h2>
                                 <p class="text-xs text-emerald-800/90 mt-0.5">
                                     Disahkan oleh <strong>{{ $signerName }}</strong> pada tanggal {{ \Carbon\Carbon::parse($signedAt)->translatedFormat('d F Y, H:i') }} WIB.
-                                    Status proyek telah otomatis dinaikkan ke tahap Handover (id=9).
+                                    Status proyek telah otomatis dinaikkan ke tahap Serah Terima.
                                 </p>
                             </div>
                         </div>
@@ -327,17 +327,17 @@
                             @if($initialOverallResult === 'PASSED')
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                                     <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                                    PASSED (Diterima Penuh)
+                                    Lulus (Diterima Penuh)
                                 </span>
                             @elseif($initialOverallResult === 'PARTIAL')
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                                     <span class="w-2 h-2 rounded-full bg-amber-600"></span>
-                                    PARTIAL (Diterima Bersyarat)
+                                    Sebagian (Diterima Bersyarat)
                                 </span>
                             @elseif($initialOverallResult === 'FAILED')
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
                                     <span class="w-2 h-2 rounded-full bg-rose-600"></span>
-                                    FAILED (Tidak Lulus Pengujian)
+                                    Tidak Lulus (Perlu Perbaikan)
                                 </span>
                             @endif
                         </div>
@@ -390,7 +390,7 @@
                                         <td class="px-4 py-3.5 whitespace-nowrap">
                                             @if($it['result'] === 'PASSED')
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                    ✓ PASSED
+                                                    ✓ Lulus
                                                 </span>
                                             @elseif($it['result'] === 'BUG_FOUND')
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
@@ -398,7 +398,7 @@
                                                 </span>
                                             @elseif($it['result'] === 'FAILED')
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                                    ✕ FAILED
+                                                    ✕ Tidak Lulus
                                                 </span>
                                             @endif
                                         </td>
@@ -407,7 +407,7 @@
                                                 <div class="space-y-1">
                                                     @if(!empty($it['bug_severity']))
                                                         <span class="inline-block text-[9.5px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded {{ $it['bug_severity'] === 'CRITICAL' ? 'bg-rose-100 text-rose-800' : ($it['bug_severity'] === 'MAJOR' ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-700') }}">
-                                                            Severity: {{ $it['bug_severity'] }}
+                                                            Tingkat: {{ ['CRITICAL' => 'Kritis', 'MAJOR' => 'Berat', 'MINOR' => 'Ringan'][$it['bug_severity']] ?? $it['bug_severity'] }}
                                                         </span>
                                                     @endif
                                                     <p class="text-slate-700 leading-snug">{{ $it['bug_description'] ?: '-' }}</p>
@@ -445,9 +445,9 @@
                                 </svg>
                             </div>
                             <div class="space-y-1">
-                                <h3 class="text-sm font-bold text-amber-900">Alur Pengujian: Proyek Belum Masuk Fase Testing</h3>
+                                <h3 class="text-sm font-bold text-amber-900">Alur Pengujian: Proyek Belum Masuk Fase Pengujian</h3>
                                 <p class="text-xs text-amber-800 leading-relaxed max-w-2xl">
-                                    Sesuai alur sistem TeFa, proyek harus terlebih dahulu ditandai masuk fase <strong>Testing (Status ID = 8)</strong> sebelum formulir sesi UAT dapat dibuat dan diisi.
+                                    Sesuai alur sistem TeFa, proyek harus terlebih dahulu ditandai masuk fase <strong>Pengujian</strong> sebelum formulir sesi UAT dapat dibuat dan diisi.
                                 </p>
                             </div>
                         </div>
@@ -459,7 +459,7 @@
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
                                 </svg>
-                                <span>Tandai Masuk Fase Testing Sekarang</span>
+                                <span>Tandai Masuk Fase Pengujian Sekarang</span>
                             </button>
                         </form>
                     </div>
@@ -505,31 +505,31 @@
                             {{-- Hasil Keseluruhan (overall_result) --}}
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                                    Hasil Evaluasi Keseluruhan (Overall Result) <span class="text-red-500">*</span>
+                                    Hasil Evaluasi Keseluruhan <span class="text-red-500">*</span>
                                 </label>
                                 <div class="grid grid-cols-3 gap-2">
                                     <label class="flex flex-col items-center justify-center p-2.5 rounded-xl border text-center cursor-pointer transition select-none"
                                            :class="overallResult === 'PASSED' ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-bold' : 'border-slate-200 text-slate-600 hover:bg-slate-50'">
                                         <input type="radio" name="overall_result" value="PASSED" x-model="overallResult" class="sr-only">
-                                        <span class="text-xs">PASSED</span>
+                                        <span class="text-xs">Lulus</span>
                                         <span class="text-[9.5px] font-normal opacity-80 mt-0.5">Lulus Penuh</span>
                                     </label>
 
                                     <label class="flex flex-col items-center justify-center p-2.5 rounded-xl border text-center cursor-pointer transition select-none"
                                            :class="overallResult === 'PARTIAL' ? 'border-amber-500 bg-amber-50 text-amber-800 font-bold' : 'border-slate-200 text-slate-600 hover:bg-slate-50'">
                                         <input type="radio" name="overall_result" value="PARTIAL" x-model="overallResult" class="sr-only">
-                                        <span class="text-xs">PARTIAL</span>
+                                        <span class="text-xs">Sebagian</span>
                                         <span class="text-[9.5px] font-normal opacity-80 mt-0.5">Bersyarat</span>
                                     </label>
 
                                     <label class="flex flex-col items-center justify-center p-2.5 rounded-xl border text-center cursor-pointer transition select-none"
                                            :class="overallResult === 'FAILED' ? 'border-rose-500 bg-rose-50 text-rose-800 font-bold' : 'border-slate-200 text-slate-600 hover:bg-slate-50'">
                                         <input type="radio" name="overall_result" value="FAILED" x-model="overallResult" class="sr-only">
-                                        <span class="text-xs">FAILED</span>
-                                        <span class="text-[9.5px] font-normal opacity-80 mt-0.5">Tidak Lulus</span>
+                                        <span class="text-xs">Tidak Lulus</span>
+                                        <span class="text-[9.5px] font-normal opacity-80 mt-0.5">Perlu Perbaikan</span>
                                     </label>
                                 </div>
-                                <p class="text-[10.5px] text-slate-400 mt-1">Jika PASSED, sign-off klien akan otomatis mengalihkan proyek ke Handover.</p>
+                                <p class="text-[10.5px] text-slate-400 mt-1">Jika Lulus, sign-off klien akan otomatis mengalihkan proyek ke Serah Terima.</p>
                             </div>
 
                             {{-- Catatan Pengujian Klien --}}
@@ -623,9 +623,9 @@
                                                     x-model="item.result"
                                                     required
                                                     class="w-full text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-[#0B3B82] bg-white">
-                                                <option value="PASSED">✓ PASSED</option>
-                                                <option value="BUG_FOUND">⚠ BUG_FOUND</option>
-                                                <option value="FAILED">✕ FAILED</option>
+                                                <option value="PASSED">✓ Lulus</option>
+                                                <option value="BUG_FOUND">⚠ Bug Ditemukan</option>
+                                                <option value="FAILED">✕ Tidak Lulus</option>
                                             </select>
                                         </div>
 
@@ -646,14 +646,14 @@
                                             <div class="md:col-span-12 grid grid-cols-1 md:grid-cols-12 gap-4 bg-amber-50/70 p-3.5 rounded-xl border border-amber-200">
                                                 <div class="md:col-span-4">
                                                     <label class="block text-[10px] font-bold text-amber-900 uppercase tracking-wide mb-1">
-                                                        Tingkat Keparahan Bug (Severity)
+                                                        Tingkat Keparahan Bug
                                                     </label>
                                                     <select :name="'items[' + index + '][bug_severity]'"
                                                             x-model="item.bug_severity"
                                                             class="w-full text-xs font-bold border border-amber-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-600 bg-white text-slate-800">
-                                                        <option value="MINOR">MINOR (Kecil / Kosmetik)</option>
-                                                        <option value="MAJOR">MAJOR (Fungsi Terganggu)</option>
-                                                        <option value="CRITICAL">CRITICAL (Sistem Macet)</option>
+                                                        <option value="MINOR">Ringan (Kecil / Kosmetik)</option>
+                                                        <option value="MAJOR">Berat (Fungsi Terganggu)</option>
+                                                        <option value="CRITICAL">Kritis (Sistem Macet)</option>
                                                     </select>
                                                 </div>
                                                 <div class="md:col-span-8">

@@ -47,12 +47,7 @@
         return 'bg-slate-100 text-slate-600';
     };
 
-    $formatStatusLabel = function (string $status): string {
-        if (str_contains(strtolower($status), 'revision')) {
-            return 'Improvement (Revisi)';
-        }
-        return $status;
-    };
+    $formatStatusLabel = fn (string $status): string => \App\Support\StatusLabel::label($status);
 
     $formatRupiah = fn ($value) => 'Rp ' . number_format((float) $value, 0, ',', '.');
     $formatDate = fn ($value) => $value
@@ -107,7 +102,7 @@
 
             {{-- Stats --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-                <x-stat-card label="Menunggu Validasi" :value="$pendingCount" sub="Perlu review tim" color="#F59E0B" icon="clock-file" />
+                <x-stat-card label="Menunggu Validasi" :value="$pendingCount" sub="Perlu ditinjau tim" color="#F59E0B" icon="clock-file" />
                 <x-stat-card label="Disetujui" :value="$approvedCount" sub="Lolos verifikasi" color="#16A34A" icon="check" />
                 <x-stat-card label="Dikembalikan" :value="$revisionCount" sub="Perlu perbaikan" color="#EF4444" icon="alert" />
                 <x-stat-card label="Total Proposal" :value="$totalProposalCount" sub="Seluruh proposal" color="#0B3B82" icon="folder" />

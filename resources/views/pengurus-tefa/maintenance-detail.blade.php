@@ -646,7 +646,7 @@
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800">
                         <p class="font-semibold text-emerald-900 mb-0.5">Alur Persetujuan:</p>
                         <p class="text-[11px] leading-relaxed text-emerald-700">
-                            Jika disetujui, sistem menerbitkan tagihan ke klien. Setelah klien membayar & pembayaran diverifikasi, status proyek kembali <strong>Active</strong>, progress turun di bawah 100%, dan PM otomatis dinotifikasi untuk menugaskan mahasiswa.
+                            Jika disetujui, sistem menerbitkan tagihan ke klien. Setelah klien membayar & pembayaran diverifikasi, status proyek kembali <strong>Aktif</strong>, progress turun di bawah 100%, dan PM otomatis dinotifikasi untuk menugaskan mahasiswa.
                         </p>
                     </div>
                 </div>
