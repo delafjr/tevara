@@ -37,9 +37,37 @@
                           if (this.selectedStatus === 'ready_approval') return !p.client_approved && !!p.bast_prepared;
                           if (this.selectedStatus === 'eligible') return !p.client_approved && !p.bast_prepared && !!p.bast_eligible;
                           if (this.selectedStatus === 'not_eligible') return !p.client_approved && !p.bast_prepared && !p.bast_eligible;
-                          if (this.selectedStatus === 'completed') return statusStr === 'completed';
+                          if (this.selectedStatus === 'completed') return statusStr === 'completed' || statusStr === 'selesai' || statusStr === 'handover';
                           return true;
                       });
+                  },
+                  statusLabel(value) {
+                      const labels = {
+                          active: 'Aktif',
+                          berjalan: 'Aktif',
+                          testing: 'Pengujian',
+                          review: 'Sedang Ditinjau',
+                          'under review': 'Sedang Ditinjau',
+                          improvement: 'Perlu Revisi',
+                          revision: 'Perlu Revisi',
+                          handover: 'Serah Terima',
+                          completed: 'Selesai',
+                          selesai: 'Selesai',
+                          proposal: 'Pengajuan',
+                          submitted: 'Diajukan',
+                          draft: 'Draft',
+                      };
+                      return labels[String(value || '').toLowerCase()] || value || 'Status';
+                  },
+                  uatLabel(value) {
+                      const labels = {
+                          passed: 'Lulus',
+                          partial: 'Sebagian',
+                          failed: 'Tidak Lulus',
+                          bug_found: 'Ada Masalah',
+                      };
+                      const key = String(value || '').toLowerCase();
+                      return labels[key] || (value ? value.toUpperCase() : 'Belum ada UAT');
                   },
                   get totalPages() {
                       return Math.ceil(this.filteredProjects.length / this.perPage) || 1;
@@ -112,7 +140,7 @@
                             <option value="ready_approval">Menunggu Persetujuan</option>
                             <option value="eligible">UAT Lulus (Belum Disiapkan)</option>
                             <option value="not_eligible">Belum Memenuhi Syarat</option>
-                            <option value="completed">Status: Completed</option>
+                            <option value="completed">Status: Selesai</option>
                         </select>
                     </div>
                 </div>
@@ -192,7 +220,7 @@
                                               x-text="project.project_code || project.proposal_code || ('PRSL-' + project.id)">
                                         </span>
                                         <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md"
-                                              x-text="project.status || 'Status'">
+                                              x-text="statusLabel(project.status)">
                                         </span>
 
                                         {{-- Badge Status BAST --}}
@@ -232,7 +260,7 @@
                                             <span class="text-slate-400">Hasil UAT:</span>
                                             <span class="font-bold"
                                                   :class="(project.latest_uat_result || '').toUpperCase() === 'PASSED' ? 'text-emerald-700' : 'text-slate-700'"
-                                                  x-text="project.latest_uat_result ? project.latest_uat_result.toUpperCase() : 'Belum ada UAT'">
+                                                  x-text="uatLabel(project.latest_uat_result)">
                                             </span>
                                         </div>
                                         <span class="text-slate-300">&bull;</span>

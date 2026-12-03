@@ -290,7 +290,7 @@
                             <span class="text-[10px] font-bold text-slate-400 tracking-wide">{{ $tim['id'] }}</span>
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $isAktif ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEF3C7] text-[#B45309]' }}">
                                 <span class="w-1.5 h-1.5 rounded-full inline-block {{ $isAktif ? 'bg-[#16A34A]' : 'bg-[#F59E0B]' }}"></span>
-                                {{ $tim['status'] }}
+                                {{ \App\Support\StatusLabel::label($tim['status'] ?? null) }}
                             </span>
                         </div>
                         <p class="text-sm font-extrabold text-[#0B254A] leading-tight truncate">{{ $tim['judul'] }}</p>

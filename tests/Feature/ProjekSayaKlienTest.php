@@ -138,7 +138,7 @@ class ProjekSayaKlienTest extends TestCase
             ->get('/klien/projek-saya')
             ->assertOk()
             ->assertSee('Proyek BAST lama')
-            ->assertSee('Completed')
+            ->assertSee('Selesai')
             ->assertSee('0 menunggu persetujuan')
             ->assertDontSee('Tinjau BAST')
             ->assertSee(route('klien.projek-saya.detail', 501), false);

@@ -100,7 +100,7 @@
                         {{ $proposalCode }}
                     </span>
                     <span class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
-                        {{ $statusName }}
+                        {{ \App\Support\StatusLabel::label($statusName) }}
                     </span>
                 </div>
             </div>
@@ -183,7 +183,7 @@
                                         UAT Telah Ditandatangani Secara Digital oleh {{ $signerName }}
                                     </h2>
                                     <p class="text-xs text-emerald-800 leading-relaxed">
-                                        Terima kasih. Hasil pengujian telah sah dan status proyek Anda telah ditingkatkan ke tahap Handover (Serah Terima Produk).
+                                        Terima kasih. Hasil pengujian telah sah dan status proyek Anda telah ditingkatkan ke tahap Serah Terima Produk.
                                     </p>
                                 </div>
                             </div>
@@ -237,17 +237,17 @@
                             @if($overallResult === 'PASSED')
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                                     <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                                    PASSED
+                                    Lulus
                                 </span>
                             @elseif($overallResult === 'PARTIAL')
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                                     <span class="w-2 h-2 rounded-full bg-amber-600"></span>
-                                    PARTIAL
+                                    Sebagian
                                 </span>
                             @elseif($overallResult === 'FAILED')
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
                                     <span class="w-2 h-2 rounded-full bg-rose-600"></span>
-                                    FAILED
+                                    Tidak Lulus
                                 </span>
                             @endif
                         </div>
@@ -320,7 +320,7 @@
                                             <p class="text-[9.5px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Hasil Pengujian</p>
                                             @if($it['result'] === 'PASSED')
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                    ✓ PASSED
+                                                    ✓ Lulus
                                                 </span>
                                             @elseif($it['result'] === 'BUG_FOUND')
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
@@ -328,7 +328,7 @@
                                                 </span>
                                             @elseif($it['result'] === 'FAILED')
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                                    ✕ FAILED
+                                                    ✕ Tidak Lulus
                                                 </span>
                                             @endif
                                         </td>
@@ -337,7 +337,7 @@
                                                 <div class="space-y-1">
                                                     @if(!empty($it['bug_severity']))
                                                         <span class="inline-block text-[9.5px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded {{ $it['bug_severity'] === 'CRITICAL' ? 'bg-rose-100 text-rose-800' : ($it['bug_severity'] === 'MAJOR' ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-700') }}">
-                                                            {{ $it['bug_severity'] }}
+                                                            {{ \App\Support\StatusLabel::label($it['bug_severity']) }}
                                                         </span>
                                                     @endif
                                                     <p class="text-slate-700 leading-snug">{{ $it['bug_description'] ?: '-' }}</p>
@@ -445,10 +445,10 @@
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-2">
                     <p><strong>Projek:</strong> {{ $title }}</p>
                     <p><strong>Hasil Keseluruhan:</strong>
-                        <span class="font-bold text-emerald-700">{{ $overallResult }}</span>
+                        <span class="font-bold text-emerald-700">{{ \App\Support\StatusLabel::label($overallResult) }}</span>
                     </p>
                     <p class="text-[11px] text-slate-500 leading-relaxed">
-                        Jika hasil UAT berstatus <strong>PASSED</strong>, sign-off ini akan otomatis menaikkan status proyek ke tahap <strong>Handover (id=9)</strong>.
+                        Jika hasil UAT berstatus <strong>Lulus</strong>, sign-off ini akan otomatis menaikkan status proyek ke tahap <strong>Serah Terima</strong>.
                     </p>
                 </div>
 

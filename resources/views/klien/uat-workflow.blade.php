@@ -75,7 +75,7 @@
 
         @if(!$hasUat && !$canSubmit)
             <section class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-                Pengujian belum dapat dimulai. Proyek saat ini berstatus <strong>{{ $statusName }}</strong>; formulir akan tersedia setelah proyek ditandai siap diuji.
+                Pengujian belum dapat dimulai. Proyek saat ini berstatus <strong>{{ \App\Support\StatusLabel::label($statusName) }}</strong>; formulir akan tersedia setelah proyek ditandai siap diuji.
             </section>
         @endif
 
@@ -127,10 +127,10 @@
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Sesi terbaru · {{ $uat['session_date'] ?? 'Tanggal tidak tersedia' }}</p>
-                        <h2 class="mt-1 text-lg font-bold text-slate-900">Hasil: {{ ['PASSED' => 'Sesuai', 'PARTIAL' => 'Sebagian sesuai', 'FAILED' => 'Perlu perbaikan'][$uat['overall_result'] ?? ''] ?? 'Belum dinilai' }}</h2>
+                        <h2 class="mt-1 text-lg font-bold text-slate-900">Hasil: {{ !empty($uat['overall_result']) ? \App\Support\StatusLabel::label($uat['overall_result']) : 'Belum Dinilai' }}</h2>
                     </div>
                     <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">
-                        {{ ['PENDING_REVIEW' => 'Menunggu pemeriksaan', 'NEEDS_IMPROVEMENT' => 'Perlu perbaikan', 'READY_FOR_RETEST' => 'Siap diuji ulang', 'APPROVED' => 'Disetujui'][$reviewStatus] ?? 'Dalam proses' }}
+                        {{ $reviewStatus ? \App\Support\StatusLabel::label($reviewStatus) : 'Dalam Proses' }}
                     </span>
                 </div>
                 @if(!empty($uat['review_notes']))
@@ -159,9 +159,9 @@
                             <tbody class="divide-y divide-slate-100 bg-white">
                                 @php
                                     $resultMap = [
-                                        'PASSED'    => ['label' => 'Sesuai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-                                        'FAILED'    => ['label' => 'Belum sesuai', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
-                                        'BUG_FOUND' => ['label' => 'Ada kendala', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                                        'PASSED'    => ['label' => 'Lulus', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                                        'FAILED'    => ['label' => 'Tidak Lulus', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                                        'BUG_FOUND' => ['label' => 'Ada Masalah', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
                                     ];
                                 @endphp
                                 @foreach($items as $index => $item)
@@ -229,7 +229,7 @@
                     <h2 class="font-bold text-slate-900">Riwayat pengujian</h2>
                     <ol class="mt-3 space-y-2 text-sm text-slate-600">
                         @foreach($history as $session)
-                            <li>Sesi {{ $session['id'] }} · {{ $session['session_date'] }} · {{ $session['overall_result'] }} · {{ $session['review_status'] ?? 'PENDING_REVIEW' }}</li>
+                            <li>Sesi {{ $session['id'] }} · {{ $session['session_date'] }} · {{ \App\Support\StatusLabel::label($session['overall_result'] ?? null) }} · {{ \App\Support\StatusLabel::label($session['review_status'] ?? 'PENDING_REVIEW') }}</li>
                         @endforeach
                     </ol>
                 </section>

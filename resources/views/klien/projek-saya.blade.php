@@ -354,7 +354,7 @@
             ];
             $pc = fn($p) => $p >= 100 ? '#16A34A' : ($p >= 60 ? '#0B3B82' : ($p >= 30 ? '#F59E0B' : '#DC2626'));
             @endphp
-            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden" x-data="{ search: '', statusFilter: 'Semua Status' }">
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden" x-data="{ search: '', statusFilter: 'semua' }">
                 <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <p class="font-semibold text-[#1E293B] text-[15px]">Daftar Projek</p>
@@ -363,11 +363,12 @@
                     <div class="flex items-center gap-2 flex-wrap">
                         <input type="text" x-model="search" placeholder="Cari projek..." class="text-xs border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#0B3B82] w-48">
                         <select x-model="statusFilter" class="text-xs border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#0B3B82]">
-                            <option>Semua Status</option>
-                            <option>Active</option>
-                            <option>Testing</option>
-                            <option>Handover</option>
-                            <option>Completed</option>
+                            <option value="semua">Semua Status</option>
+                            <option value="aktif">Aktif</option>
+                            <option value="pengujian">Pengujian</option>
+                            <option value="serah-terima">Serah Terima</option>
+                            <option value="selesai">Selesai</option>
+                            <option value="perlu-revisi">Perlu Revisi</option>
                         </select>
                         <a href="{{ route($routePrefix . '.ajukan-proyek') }}" class="flex items-center gap-1.5 bg-[#0B3B82] text-white font-semibold text-xs px-3.5 py-2 rounded-lg hover:bg-[#082a5c] transition-colors shadow-xs ml-1">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -398,7 +399,7 @@
                                 $badgeClass = $isRevision
                                     ? 'bg-amber-100 text-amber-800 border border-amber-300'
                                     : ($ss[$statusKey] ?? 'bg-slate-100 text-slate-600');
-                                $displayStatus = $isRevision ? 'Improvement (Revisi)' : $statusStr;
+                                $displayStatus = \App\Support\StatusLabel::label($statusStr);
                                 $prog = (int) ($p['overall_progress'] ?? 0);
                                 $code = $p['project_code'] ?? $p['proposal_code'] ?? ('PRSL-' . $p['id']);
                                 $category = $p['category'] ?? 'Web';
@@ -407,7 +408,13 @@
                                 $deadline = $p['target_completion_date'] ?? $p['desired_deadline'] ?? '—';
                             @endphp
                             <tr class="hover:bg-slate-50/60 transition-colors"
-                                x-show="(statusFilter === 'Semua Status' || statusFilter.toLowerCase() === '{{ $statusKey }}' || (statusFilter === 'Improvement' && {{ $isRevision ? 'true' : 'false' }})) && (!search || '{{ strtolower(addslashes($p['title'] ?? '')) }}'.includes(search.toLowerCase()) || '{{ strtolower(addslashes($code)) }}'.includes(search.toLowerCase()))">
+                                x-show="(statusFilter === 'semua'
+                                    || (statusFilter === 'perlu-revisi' && {{ $isRevision ? 'true' : 'false' }})
+                                    || (statusFilter === 'selesai' && {{ in_array($statusKey, ['selesai', 'completed', 'done'], true) ? 'true' : 'false' }})
+                                    || (statusFilter === 'serah-terima' && {{ in_array($statusKey, ['handover', 'serah terima'], true) ? 'true' : 'false' }})
+                                    || (statusFilter === 'pengujian' && {{ in_array($statusKey, ['testing', 'uji', 'pengujian'], true) ? 'true' : 'false' }})
+                                    || (statusFilter === 'aktif' && {{ in_array($statusKey, ['active', 'berjalan', 'aktif', 'review', 'under review'], true) ? 'true' : 'false' }}))
+                                    && (!search || '{{ strtolower(addslashes($p['title'] ?? '')) }}'.includes(search.toLowerCase()) || '{{ strtolower(addslashes($code)) }}'.includes(search.toLowerCase()))">
                                 <td class="px-6 py-3.5">
                                     <a href="{{ route($routePrefix . '.projek-saya.detail', $p['id']) }}" class="font-semibold text-[#1E293B] hover:text-[#0B3B82] text-[13px] leading-tight block transition-colors">
                                         {{ $p['title'] ?? 'Proyek Tanpa Judul' }}

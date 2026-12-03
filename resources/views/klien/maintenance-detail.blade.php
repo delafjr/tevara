@@ -63,14 +63,14 @@
         'high'   => 'text-red-600',
     ];
     $extStatusColors = [
-        'pending'         => ['bg' => 'bg-amber-50',   'text' => 'text-amber-700',  'label' => 'Menunggu Review TeFa'],
+        'pending'         => ['bg' => 'bg-amber-50',   'text' => 'text-amber-700',  'label' => 'Menunggu Peninjauan TeFa'],
         'offered'         => ['bg' => 'bg-blue-50',    'text' => 'text-blue-700',   'label' => 'Menunggu Persetujuan Anda'],
         'waiting_payment' => ['bg' => 'bg-purple-50',  'text' => 'text-purple-700', 'label' => 'Menunggu Pembayaran'],
         'approved'        => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-700','label' => 'Disetujui'],
         'rejected'        => ['bg' => 'bg-red-50',     'text' => 'text-red-600',    'label' => 'Ditolak'],
     ];
     $moduleStatusColors = [
-        'pending'         => ['bg' => 'bg-amber-50',   'text' => 'text-amber-700',  'label' => 'Menunggu Review TeFa'],
+        'pending'         => ['bg' => 'bg-amber-50',   'text' => 'text-amber-700',  'label' => 'Menunggu Peninjauan TeFa'],
         'waiting_payment' => ['bg' => 'bg-purple-50',  'text' => 'text-purple-700', 'label' => 'Menunggu Pembayaran'],
         'approved'        => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-700','label' => 'Disetujui & Dikerjakan'],
         'rejected'        => ['bg' => 'bg-red-50',     'text' => 'text-red-600',    'label' => 'Ditolak'],
@@ -608,7 +608,7 @@
                                   class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3B82]/30 focus:border-[#0B3B82] resize-none"></textarea>
                     </div>
                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 leading-relaxed">
-                        Permintaan akan berstatus <strong>Menunggu (Pending)</strong> dan dikirim ke Pengurus TeFa. Kesepakatan biaya / SLA akan dikonfirmasi sebelum masa maintenance aktif.
+                        Permintaan akan berstatus <strong>Menunggu</strong> dan dikirim ke Pengurus TeFa. Kesepakatan biaya / SLA akan dikonfirmasi sebelum masa maintenance aktif.
                     </div>
                 </div>
                 <div class="flex gap-3 mt-6">

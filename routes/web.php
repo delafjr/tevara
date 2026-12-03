@@ -454,7 +454,7 @@ Route::middleware('auth.api')->group(function () {
                                 $canDownload = false;
 
                                 if ($status === 'VERIFIED') {
-                                    $statusLabel = 'VERIFIED (Lunas)';
+                                    $statusLabel = 'TERVERIFIKASI (Lunas)';
                                     $statusType = 'verified';
                                     $canUpload = false;
                                     $canDownload = true;
@@ -462,7 +462,7 @@ Route::middleware('auth.api')->group(function () {
                                         $totalPaid += $amount;
                                     }
                                 } elseif ($status === 'REJECTED') {
-                                    $statusLabel = 'DITOLAK (Upload Ulang)';
+                                    $statusLabel = 'DITOLAK (Unggah Ulang)';
                                     $statusType = 'rejected';
                                     $canUpload = true;
                                     $hasOpen = true;

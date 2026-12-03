@@ -146,7 +146,7 @@
                                                 <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold text-[11px]">Peran: {{ $role }}</span>
                                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $isDone ? 'bg-emerald-50 text-emerald-700' : ($isTesting ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-[#0B3B82]') }}">
                                                     <span class="w-1.5 h-1.5 rounded-full {{ $isDone ? 'bg-emerald-600' : ($isTesting ? 'bg-amber-500' : 'bg-[#0B3B82]') }}"></span>
-                                                    {{ $p['status'] ?? 'Berjalan' }}
+                                                    {{ \App\Support\StatusLabel::label($p['status'] ?? 'Aktif') }}
                                                 </span>
                                             </div>
                                             <h2 class="text-base font-bold text-[#0B254A] leading-snug group-hover:text-[#0B3B82] transition-colors">

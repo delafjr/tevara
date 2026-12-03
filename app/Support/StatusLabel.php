@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Pemetaan label status ke Bahasa Indonesia yang konsisten.
  *
- * Dipakai oleh seluruh halaman Pengurus TeFa agar istilah status
+ * Dipakai oleh seluruh halaman aplikasi agar istilah status
  * tidak lagi bercampur antara Bahasa Inggris dan Bahasa Indonesia.
  */
 final class StatusLabel
@@ -69,6 +69,12 @@ final class StatusLabel
             'in progress', 'sedang dikerjakan'         => 'Sedang Dikerjakan',
             'resolved'                                 => 'Selesai',
             'offered'                                  => 'Menunggu Klien',
+
+            // Tingkat keparahan bug
+            'critical'                                 => 'Kritis',
+            'major'                                    => 'Berat',
+            'minor'                                    => 'Ringan',
+            'bug found'                                => 'Ada Masalah',
 
             // Status task
             'todo'                                     => 'Belum Dikerjakan',

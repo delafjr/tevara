@@ -166,7 +166,7 @@
                             </span>
                             <span class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                                Status: Improvement (Revisi)
+                                Status: Perlu Revisi
                             </span>
                         </div>
                     </div>
@@ -183,7 +183,7 @@
                                 <div class="flex flex-wrap items-center gap-2 mb-1">
                                     <h3 class="text-base font-bold text-amber-950">Catatan Perbaikan dari Pengurus TEFA</h3>
                                     <span class="text-[11px] font-semibold text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full border border-amber-200">
-                                        Reviewer: {{ $reviewerName }}
+                                        Peninjau: {{ $reviewerName }}
                                     </span>
                                 </div>
                                 <p class="text-xs text-amber-900/80 mb-3 leading-relaxed">
@@ -532,7 +532,7 @@
                                     {{ $categoryName }}
                                 </span>
                                 <span class="text-[11px] font-bold px-3 py-1 rounded-full border bg-slate-100 text-slate-700 border-slate-200">
-                                    {{ $rawStatus ?: 'Submitted' }}
+                                    {{ \App\Support\StatusLabel::label($rawStatus ?: 'Diajukan') }}
                                 </span>
                             </div>
                             <h1 class="text-2xl font-bold text-[#1E293B] leading-snug">{{ $title ?: 'Detail Projek' }}</h1>
@@ -702,7 +702,7 @@
                             <h2 class="text-sm font-bold text-[#1E293B]">Status Validasi</h2>
                             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                                 <p class="text-xs text-slate-400">Status Saat Ini</p>
-                                <p class="text-sm font-bold text-slate-800 mt-1">{{ $rawStatus ?: 'Submitted' }}</p>
+                                <p class="text-sm font-bold text-slate-800 mt-1">{{ \App\Support\StatusLabel::label($rawStatus ?: 'Diajukan') }}</p>
                                 <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
                                     Proposal sedang dalam alur peninjauan TEVARA Teaching Factory.
                                 </p>

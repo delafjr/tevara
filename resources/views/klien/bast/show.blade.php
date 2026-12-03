@@ -41,7 +41,7 @@
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Hasil terbaru</p>
                     <p class="mt-1 font-bold {{ ($latestUat['overall_result'] ?? '') === 'PASSED' ? 'text-emerald-700' : 'text-amber-700' }}">
-                        {{ $latestUat['overall_result'] ?? 'Belum ada laporan UAT' }}
+                        {{ !empty($latestUat['overall_result']) ? \App\Support\StatusLabel::label($latestUat['overall_result']) : 'Belum ada laporan UAT' }}
                     </p>
                 </div>
                 <div>

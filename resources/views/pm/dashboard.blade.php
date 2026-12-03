@@ -134,7 +134,7 @@
                 ['label' => 'Total Proyek',    'value' => $totalProjects,     'sub' => 'Inisiatif Terdaftar', 'color' => '#0B3B82', 'icon' => 'folder'],
                 ['label' => 'Proyek Berjalan', 'value' => $activeProjects,    'sub' => 'Dalam Pengerjaan',    'color' => '#6366F1', 'icon' => 'play'],
                 ['label' => 'Proyek Selesai',  'value' => $completedProjects, 'sub' => 'Siap Produksi',       'color' => '#16A34A', 'icon' => 'check'],
-                ['label' => 'Menunggu Review', 'value' => $waitingReview,     'sub' => 'Perlu Review',        'color' => '#F59E0B', 'icon' => 'clock-file'],
+                ['label' => 'Menunggu Peninjauan', 'value' => $waitingReview, 'sub' => 'Perlu Ditinjau',      'color' => '#F59E0B', 'icon' => 'clock-file'],
             ];
         @endphp
 
@@ -209,7 +209,7 @@
                                 </div>
                                 <div class="col-span-2">
                                     <span class="{{ $pillClass }} text-[11px] font-semibold px-3 py-1 rounded-full inline-block">
-                                        {{ $proj['status'] ?? '-' }}
+                                        {{ \App\Support\StatusLabel::label($proj['status'] ?? null) }}
                                     </span>
                                 </div>
                                 <div class="col-span-2 flex items-center gap-3">
@@ -298,7 +298,7 @@
                             <div class="flex items-center justify-between text-xs mb-2">
                                 <div class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-[#0B3B82] flex-shrink-0"></span>
-                                    <span class="font-semibold text-[#1E293B]">Berjalan</span>
+                                    <span class="font-semibold text-[#1E293B]">Aktif</span>
                                 </div>
                                 <span class="font-bold text-[#1E293B]">{{ $activeProjects }}</span>
                             </div>

@@ -20,37 +20,37 @@
 
     $statusMeta = function (string $status): array {
         return match (strtoupper($status)) {
-            'TODO'        => ['label' => 'Todo',        'dot' => 'bg-slate-400',   'pill' => 'bg-slate-100 text-slate-600'],
-            'IN_PROGRESS' => ['label' => 'In Progress', 'dot' => 'bg-[#0B3B82]',  'pill' => 'bg-[#EFF6FF] text-[#0B3B82]'],
-            'TESTING'     => ['label' => 'Testing',     'dot' => 'bg-[#F59E0B]',  'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
-            'DONE'        => ['label' => 'Done',        'dot' => 'bg-[#16A34A]',  'pill' => 'bg-[#DCFCE7] text-[#16A34A]'],
-            default       => ['label' => ucfirst(strtolower($status ?: '—')), 'dot' => 'bg-slate-400', 'pill' => 'bg-slate-100 text-slate-600'],
+            'TODO'        => ['label' => 'Belum Dikerjakan', 'dot' => 'bg-slate-400',   'pill' => 'bg-slate-100 text-slate-600'],
+            'IN_PROGRESS' => ['label' => 'Sedang Dikerjakan', 'dot' => 'bg-[#0B3B82]',  'pill' => 'bg-[#EFF6FF] text-[#0B3B82]'],
+            'TESTING'     => ['label' => 'Pengujian',         'dot' => 'bg-[#F59E0B]',  'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
+            'DONE'        => ['label' => 'Selesai',           'dot' => 'bg-[#16A34A]',  'pill' => 'bg-[#DCFCE7] text-[#16A34A]'],
+            default       => ['label' => \App\Support\StatusLabel::label($status), 'dot' => 'bg-slate-400', 'pill' => 'bg-slate-100 text-slate-600'],
         };
     };
 
     $pmStatusMeta = function (?string $pmStatus): array {
         return match (strtoupper((string) $pmStatus)) {
-            'APPROVED'           => ['label' => 'Approved',          'pill' => 'bg-[#DCFCE7] text-[#16A34A]'],
-            'NEEDS_IMPROVEMENT'  => ['label' => 'Perlu Perbaikan',   'pill' => 'bg-[#FEE2E2] text-[#B91C1C]'],
-            'PENDING'            => ['label' => 'Menunggu Review',   'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
-            default              => ['label' => 'Belum Direview',    'pill' => 'bg-slate-100 text-slate-500'],
+            'APPROVED'           => ['label' => 'Disetujui',            'pill' => 'bg-[#DCFCE7] text-[#16A34A]'],
+            'NEEDS_IMPROVEMENT'  => ['label' => 'Perlu Perbaikan',       'pill' => 'bg-[#FEE2E2] text-[#B91C1C]'],
+            'PENDING'            => ['label' => 'Menunggu Peninjauan',   'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
+            default              => ['label' => 'Belum Ditinjau',        'pill' => 'bg-slate-100 text-slate-500'],
         };
     };
 
     $priorityMeta = function (?string $priority): array {
         return match (strtoupper((string) $priority)) {
-            'CRITICAL' => ['label' => 'Critical', 'pill' => 'bg-[#FEE2E2] text-[#B91C1C]'],
-            'HIGH'     => ['label' => 'High',     'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
-            'LOW'      => ['label' => 'Low',      'pill' => 'bg-slate-100 text-slate-500'],
-            default    => ['label' => 'Medium',   'pill' => 'bg-[#EFF6FF] text-[#0B3B82]'],
+            'CRITICAL' => ['label' => 'Kritis',  'pill' => 'bg-[#FEE2E2] text-[#B91C1C]'],
+            'HIGH'     => ['label' => 'Tinggi',  'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
+            'LOW'      => ['label' => 'Rendah',  'pill' => 'bg-slate-100 text-slate-500'],
+            default    => ['label' => 'Sedang',  'pill' => 'bg-[#EFF6FF] text-[#0B3B82]'],
         };
     };
 
     $columns = [
-        ['key' => 'TODO',        'label' => 'Todo',             'dot' => 'bg-slate-400',  'text' => 'text-slate-500',  'badge' => 'bg-slate-100 text-slate-500'],
-        ['key' => 'IN_PROGRESS', 'label' => 'In Progress',      'dot' => 'bg-[#0B3B82]', 'text' => 'text-[#0B3B82]', 'badge' => 'bg-[#EFF6FF] text-[#0B3B82]'],
-        ['key' => 'TESTING',     'label' => 'Testing & Review', 'dot' => 'bg-[#F59E0B]', 'text' => 'text-[#B45309]', 'badge' => 'bg-[#FEF3C7] text-[#B45309]'],
-        ['key' => 'DONE',        'label' => 'Done',             'dot' => 'bg-[#16A34A]', 'text' => 'text-[#16A34A]', 'badge' => 'bg-[#DCFCE7] text-[#16A34A]'],
+        ['key' => 'TODO',        'label' => 'Belum Dikerjakan',   'dot' => 'bg-slate-400',  'text' => 'text-slate-500',  'badge' => 'bg-slate-100 text-slate-500'],
+        ['key' => 'IN_PROGRESS', 'label' => 'Sedang Dikerjakan',   'dot' => 'bg-[#0B3B82]', 'text' => 'text-[#0B3B82]', 'badge' => 'bg-[#EFF6FF] text-[#0B3B82]'],
+        ['key' => 'TESTING',     'label' => 'Pengujian & Peninjauan', 'dot' => 'bg-[#F59E0B]', 'text' => 'text-[#B45309]', 'badge' => 'bg-[#FEF3C7] text-[#B45309]'],
+        ['key' => 'DONE',        'label' => 'Selesai',             'dot' => 'bg-[#16A34A]', 'text' => 'text-[#16A34A]', 'badge' => 'bg-[#DCFCE7] text-[#16A34A]'],
     ];
 
     $groupedTasks = collect($tasks)->groupBy(fn ($task) => strtoupper((string) ($task['status'] ?? 'TODO')));
@@ -141,6 +141,24 @@
                 const d = new Date(value);
                 if (isNaN(d.getTime())) return value;
                 return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            },
+            statusLabel(value) {
+                const labels = {
+                    TODO: 'Belum Dikerjakan',
+                    IN_PROGRESS: 'Sedang Dikerjakan',
+                    TESTING: 'Pengujian',
+                    DONE: 'Selesai',
+                };
+                return labels[String(value || '').toUpperCase()] || (value || '—');
+            },
+            priorityLabel(value) {
+                const labels = {
+                    CRITICAL: 'Kritis',
+                    HIGH: 'Tinggi',
+                    MEDIUM: 'Sedang',
+                    LOW: 'Rendah',
+                };
+                return labels[String(value || '').toUpperCase()] || (value || '—');
             },
             getProofUrl() {
                 const attach = this.selectedTask?.report_attachment_url;
@@ -272,7 +290,7 @@
                     <span>·</span>
                     <span class="flex items-center gap-1">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#FFB800]"></span>
-                        Status Proyek: {{ $selectedProject['status'] ?? '—' }}
+                        Status Proyek: {{ \App\Support\StatusLabel::label($selectedProject['status'] ?? null) }}
                     </span>
                 </div>
             </div>
@@ -313,7 +331,7 @@
                            class="block rounded-lg px-2.5 py-2 hover:bg-[#F8FAFC] transition-colors {{ (string) ($project['id'] ?? '') === (string) $currentProposalId ? 'bg-[#EAF3FF]' : '' }}">
                             <p class="text-xs font-semibold text-[#1E293B] leading-snug truncate">{{ $project['title'] ?? '—' }}</p>
                             <p class="text-[10px] text-slate-400 mt-0.5 truncate">
-                                {{ $project['role'] ?? '—' }} · {{ $project['status'] ?? '—' }} · {{ (int) ($project['progress'] ?? 0) }}%
+                                {{ $project['role'] ?? '—' }} · {{ \App\Support\StatusLabel::label($project['status'] ?? null) }} · {{ (int) ($project['progress'] ?? 0) }}%
                             </p>
                         </a>
                     @endforeach
@@ -323,9 +341,9 @@
 
         {{-- ── 3. STAT CARDS (1-to-1 sinkronisasi dengan 4 kolom kanban di bawah) ── --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <x-stat-card label="Todo" :value="$groupedTasks->get('TODO', collect())->count()" sub="Antrean tugas saya" color="#0B3B82" icon="folder" />
+            <x-stat-card label="Belum Dikerjakan" :value="$groupedTasks->get('TODO', collect())->count()" sub="Antrean tugas saya" color="#0B3B82" icon="folder" />
             <x-stat-card label="Sedang Berjalan" :value="$groupedTasks->get('IN_PROGRESS', collect())->count()" sub="Sedang saya kerjakan" color="#6366F1" icon="play" />
-            <x-stat-card label="Testing / Review" :value="$groupedTasks->get('TESTING', collect())->count()" sub="Menunggu review Dosen PM" color="#F59E0B" icon="clock-file" />
+            <x-stat-card label="Pengujian / Peninjauan" :value="$groupedTasks->get('TESTING', collect())->count()" sub="Menunggu peninjauan Dosen PM" color="#F59E0B" icon="clock-file" />
             <x-stat-card label="Task Selesai" :value="$groupedTasks->get('DONE', collect())->count()" sub="Disetujui oleh Dosen PM" color="#16A34A" icon="check" />
         </div>
 
@@ -441,7 +459,7 @@
                     <div class="flex items-center gap-4 text-[11px] text-slate-400 flex-wrap">
                         <span class="flex items-center gap-1">
                             <span class="text-slate-500 font-medium">Prioritas:</span>
-                            <strong class="text-slate-700" x-text="selectedTask?.priority ?? 'MEDIUM'"></strong>
+                            <strong class="text-slate-700" x-text="priorityLabel(selectedTask?.priority ?? 'MEDIUM')"></strong>
                         </span>
                         <span>·</span>
                         <span class="flex items-center gap-1">
@@ -455,7 +473,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
                             </svg>
-                            Direview PM: <strong class="text-slate-600" x-text="formatDate(selectedTask?.pm_reviewed_at)"></strong>
+                            Ditinjau PM: <strong class="text-slate-600" x-text="formatDate(selectedTask?.pm_reviewed_at)"></strong>
                         </span>
                     </div>
                 </div>
@@ -512,9 +530,9 @@
                                 <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
                                 </svg>
-                                <span>Menunggu Review PM</span>
+                                <span>Menunggu Peninjauan PM</span>
                             </div>
-                            <p class="text-xs text-amber-900 leading-relaxed">Laporan progres Anda telah diterima dan sedang menunggu giliran review dari Dosen PM.</p>
+                            <p class="text-xs text-amber-900 leading-relaxed">Laporan progres Anda telah diterima dan sedang menunggu giliran peninjauan dari Dosen PM.</p>
                         </div>
                     </template>
 
@@ -524,7 +542,7 @@
                             <p class="text-xl font-extrabold text-[#0B254A]" x-text="(selectedTask?.progress_percentage ?? 0) + '%'"></p>
                         </div>
                         <div class="text-right">
-                            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#0B3B82] inline-block mb-1" x-text="selectedTask?.status ?? '—'"></span>
+                            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#0B3B82] inline-block mb-1" x-text="statusLabel(selectedTask?.status)"></span>
                             <p class="text-[10px] text-slate-400 font-medium">Bobot: <strong class="text-[#0B3B82] font-bold">{{ $taskWeight }}%</strong> dari proyek</p>
                         </div>
                     </div>
@@ -656,11 +674,11 @@
 
                             {{-- Preset tombol cepat persentase --}}
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <button type="button" @click="setProgress(0)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer" :class="progressPercentage === 0 ? 'bg-slate-600 text-white border-slate-600' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">0% (Todo)</button>
+                                <button type="button" @click="setProgress(0)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer" :class="progressPercentage === 0 ? 'bg-slate-600 text-white border-slate-600' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">0% (Belum Dikerjakan)</button>
                                 <button type="button" @click="setProgress(25)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer" :class="progressPercentage === 25 ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">25%</button>
                                 <button type="button" @click="setProgress(50)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer" :class="progressPercentage === 50 ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">50%</button>
                                 <button type="button" @click="setProgress(75)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer" :class="progressPercentage === 75 ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">75%</button>
-                                <button type="button" @click="setProgress(100)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer" :class="progressPercentage >= 100 ? 'bg-amber-600 text-white border-amber-600' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">100% (Siap Review)</button>
+                                <button type="button" @click="setProgress(100)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer" :class="progressPercentage >= 100 ? 'bg-amber-600 text-white border-amber-600' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">100% (Siap Ditinjau)</button>
                             </div>
 
                             <p class="text-[10px] text-slate-400 italic">
@@ -675,19 +693,19 @@
                                 <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border text-xs font-semibold cursor-pointer transition-all"
                                        :class="status === 'TODO' ? 'border-slate-400 bg-slate-100 text-slate-800 ring-1 ring-slate-400' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'">
                                     <input type="radio" name="status" value="TODO" x-model="status" @change="onStatusChange('TODO')" class="sr-only">
-                                    <span>Todo (0%)</span>
+                                    <span>Belum Dikerjakan (0%)</span>
                                 </label>
 
                                 <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border text-xs font-semibold cursor-pointer transition-all"
                                        :class="status === 'IN_PROGRESS' ? 'border-[#0B3B82] bg-[#EFF6FF] text-[#0B3B82] ring-1 ring-[#0B3B82]' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'">
                                     <input type="radio" name="status" value="IN_PROGRESS" x-model="status" @change="onStatusChange('IN_PROGRESS')" class="sr-only">
-                                    <span>In Progress (1-99%)</span>
+                                    <span>Sedang Dikerjakan (1-99%)</span>
                                 </label>
 
                                 <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border text-xs font-semibold cursor-pointer transition-all"
                                        :class="status === 'TESTING' ? 'border-[#F59E0B] bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#F59E0B]' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'">
                                     <input type="radio" name="status" value="TESTING" x-model="status" @change="onStatusChange('TESTING')" class="sr-only">
-                                    <span>Testing / Review (100%)</span>
+                                    <span>Pengujian / Peninjauan (100%)</span>
                                 </label>
                             </div>
                         </div>
