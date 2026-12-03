@@ -189,7 +189,7 @@
                     @else
                         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold flex-shrink-0">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
-                            Fase Testing Aktif (Menunggu Uji Klien)
+                            Fase Pengujian Aktif (Menunggu Uji Klien)
                         </span>
                     @endif
                 </section>
@@ -209,8 +209,8 @@
                     <ol class="mt-3 space-y-2 text-sm text-slate-600">
                         @foreach($history as $session)
                             @php
-                                $histResult = ['PASSED' => 'Sesuai', 'PARTIAL' => 'Sebagian sesuai', 'FAILED' => 'Perlu perbaikan'][$session['overall_result'] ?? ''] ?? ($session['overall_result'] ?? '—');
-                                $histStatus = ['PENDING_REVIEW' => 'Menunggu pemeriksaan', 'NEEDS_IMPROVEMENT' => 'Perlu perbaikan', 'READY_FOR_RETEST' => 'Siap diuji ulang', 'APPROVED' => 'Disetujui'][$session['review_status'] ?? ''] ?? ($session['review_status'] ?? '—');
+                                $histResult = ['PASSED' => 'Sesuai', 'PARTIAL' => 'Sebagian sesuai', 'FAILED' => 'Perlu perbaikan'][$session['overall_result'] ?? ''] ?? \App\Support\StatusLabel::label($session['overall_result'] ?? '—');
+                                $histStatus = ['PENDING_REVIEW' => 'Menunggu pemeriksaan', 'NEEDS_IMPROVEMENT' => 'Perlu perbaikan', 'READY_FOR_RETEST' => 'Siap diuji ulang', 'APPROVED' => 'Disetujui'][$session['review_status'] ?? ''] ?? \App\Support\StatusLabel::label($session['review_status'] ?? '—');
                             @endphp
                             <li>Sesi {{ $session['id'] }} · {{ !empty($session['session_date']) ? \Carbon\Carbon::parse($session['session_date'])->translatedFormat('d M Y') : '—' }} · {{ $histResult }} · {{ $histStatus }}</li>
                         @endforeach

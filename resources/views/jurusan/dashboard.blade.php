@@ -120,7 +120,7 @@
             $jurusanStats = [
                 ['label' => 'Total Projek',         'value' => $totalProjects,      'sub' => 'Inisiatif Terdaftar', 'color' => '#0B3B82', 'icon' => 'folder'],
                 ['label' => 'Projek Berjalan',      'value' => $runningProjects,    'sub' => 'Dalam Pengerjaan',    'color' => '#16A34A', 'icon' => 'play'],
-                ['label' => 'Dalam Review',         'value' => $inReviewProjects,   'sub' => 'Perlu Review',        'color' => '#F59E0B', 'icon' => 'clock-file'],
+                ['label' => 'Dalam Peninjauan',     'value' => $inReviewProjects,   'sub' => 'Perlu Ditinjau',      'color' => '#F59E0B', 'icon' => 'clock-file'],
                 ['label' => 'Proposal Masuk',       'value' => $submittedProposals, 'sub' => 'Menunggu Validasi',   'color' => '#6366F1', 'icon' => 'check'],
             ];
         @endphp
@@ -191,7 +191,7 @@
                                 </td>
                                 <td class="px-6 py-4 text-slate-500">{{ $p['client_name'] ?? '—' }}</td>
                                 <td class="px-6 py-4">
-                                    <span class="{{ $badgeClass }} text-xs font-semibold px-3 py-1 rounded-full">{{ $p['status'] }}</span>
+                                    <span class="{{ $badgeClass }} text-xs font-semibold px-3 py-1 rounded-full">{{ \App\Support\StatusLabel::label($p['status'] ?? null) }}</span>
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
@@ -238,7 +238,7 @@
                         </svg>
                         <div class="absolute inset-0 flex flex-col items-center justify-center">
                             <span class="text-2xl font-bold text-[#0B254A] leading-none">{{ $totalProjects }}</span>
-                            <span class="text-[9px] font-bold text-slate-400 tracking-wider mt-1">PROJECT</span>
+                            <span class="text-[9px] font-bold text-slate-400 tracking-wider mt-1">PROYEK</span>
                         </div>
                     </div>
                 </div>

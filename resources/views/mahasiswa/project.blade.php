@@ -33,7 +33,7 @@
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch" aria-label="Ringkasan project">
         <x-stat-card label="Total Proyek" :value="$totalCount" sub="Proyek terdaftar" color="#0B3B82" icon="folder" />
         <x-stat-card label="Sedang Berjalan" :value="$runningCount" sub="Proyek aktif sprint" color="#16A34A" icon="play" />
-        <x-stat-card label="Dalam Review" :value="$reviewCount" sub="Menunggu verifikasi PM" color="#F59E0B" icon="clock-file" />
+        <x-stat-card label="Dalam Peninjauan" :value="$reviewCount" sub="Menunggu verifikasi PM" color="#F59E0B" icon="clock-file" />
         <x-stat-card label="Deadline Terdekat" :value="$nearestDlText" sub="Target milestone" color="#6366F1" icon="calendar" />
     </section>
 
@@ -65,7 +65,7 @@
                     :class="currentFilter === 'review' ? 'bg-[#0F172A] text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'"
                     class="px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer"
                 >
-                    Dalam Review ({{ $reviewCount }})
+                    Dalam Peninjauan ({{ $reviewCount }})
                 </button>
                 <button
                     type="button"
@@ -108,7 +108,7 @@
                                 <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#2563EB] font-bold text-[11px]">{{ $p['role'] ?? 'Anggota Tim' }}</span>
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $isDone ? 'bg-green-50 text-green-700' : ($isReview ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-700') }}">
                                     <span class="w-1.5 h-1.5 rounded-full {{ $isDone ? 'bg-green-600' : ($isReview ? 'bg-amber-500' : 'bg-blue-600') }}"></span>
-                                    {{ $p['status'] ?? 'Berjalan' }}
+                                    {{ \App\Support\StatusLabel::label($p['status'] ?? 'Aktif') }}
                                 </span>
                             </div>
                             <h2 class="text-lg font-bold text-slate-900 tracking-tight mt-1.5">

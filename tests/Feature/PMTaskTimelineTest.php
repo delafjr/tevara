@@ -100,9 +100,9 @@ class PMTaskTimelineTest extends TestCase
         $response->assertSee('4.33.25.2.07');
         $response->assertSee('Pekerjaan sesuai spesifikasi.');
         $response->assertSee('100%');
-        $response->assertSee('Todo');
+        $response->assertSee('Belum Dikerjakan');
         $response->assertSee('Sedang Berjalan');
-        $response->assertSee('Testing &amp; Review', false);
+        $response->assertSee('Pengujian &amp; Peninjauan', false);
         $response->assertSee('Selesai');
         $response->assertSee('Bukti Pengerjaan');
 

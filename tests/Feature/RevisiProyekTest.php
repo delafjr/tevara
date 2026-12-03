@@ -154,7 +154,7 @@ class RevisiProyekTest extends TestCase
             ->get('/klien/projek-saya/13');
 
         $response->assertStatus(200);
-        $response->assertSee('Improvement (Revisi)');
+        $response->assertSee('Perlu Revisi');
         $response->assertSee('Catatan Perbaikan dari Pengurus TEFA');
         $response->assertSee('Wiktasari, S.T., M.Kom.');
         $response->assertSee('Mohon sesuaikan harga proyek menjadi 25000000.');

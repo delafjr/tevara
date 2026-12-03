@@ -49,7 +49,7 @@
                 $projStats = [
                     ['label' => 'Total Projek',     'value' => (string) $totalProjects,   'sub' => 'Seluruh Projek',  'color' => '#0B3B82', 'icon' => 'folder'],
                     ['label' => 'Sedang Berjalan',  'value' => (string) $runningProjects, 'sub' => 'Dalam Pengerjaan','color' => '#16A34A', 'icon' => 'play'],
-                    ['label' => 'Dalam Review',     'value' => (string) $inReview,        'sub' => 'Perlu Review',    'color' => '#F59E0B', 'icon' => 'clock-file'],
+                    ['label' => 'Dalam Peninjauan', 'value' => (string) $inReview,        'sub' => 'Perlu Ditinjau',  'color' => '#F59E0B', 'icon' => 'clock-file'],
                     ['label' => 'Proposal Masuk',   'value' => (string) $submitted,       'sub' => 'Menunggu Validasi','color' => '#6366F1', 'icon' => 'check'],
                 ];
                 @endphp
@@ -62,18 +62,24 @@
             @php
             $projectsList = is_array($dash['projects'] ?? null) ? $dash['projects'] : [];
             $ss = [
-                'active'   => 'bg-blue-50 text-blue-700',
-                'berjalan' => 'bg-blue-50 text-blue-700',
-                'testing'  => 'bg-purple-50 text-purple-700',
-                'review'   => 'bg-amber-50 text-amber-700',
-                'handover' => 'bg-emerald-50 text-emerald-700',
-                'selesai'  => 'bg-green-50 text-green-700',
-                'completed'=> 'bg-green-50 text-green-700',
-                'proposal' => 'bg-purple-50 text-purple-700',
+                'draft'             => 'bg-slate-100 text-slate-600',
+                'submitted'         => 'bg-blue-50 text-blue-700',
+                'under review'      => 'bg-blue-50 text-blue-700',
+                'review'            => 'bg-amber-50 text-amber-700',
+                'revision required' => 'bg-amber-50 text-amber-700',
+                'approved'          => 'bg-emerald-50 text-emerald-700',
+                'rejected'          => 'bg-red-50 text-red-700',
+                'active'            => 'bg-blue-50 text-blue-700',
+                'berjalan'          => 'bg-blue-50 text-blue-700',
+                'testing'           => 'bg-purple-50 text-purple-700',
+                'handover'          => 'bg-emerald-50 text-emerald-700',
+                'selesai'           => 'bg-green-50 text-green-700',
+                'completed'         => 'bg-green-50 text-green-700',
+                'proposal'          => 'bg-purple-50 text-purple-700',
             ];
             $pc = fn($p) => $p >= 100 ? '#16A34A' : ($p >= 60 ? '#0B3B82' : ($p >= 30 ? '#F59E0B' : '#DC2626'));
             @endphp
-            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden" x-data="{ search: '', statusFilter: 'Semua Status' }">
+            <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden" x-data="{ search: '', statusFilter: '' }">
                 <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                     <div>
                         <p class="font-semibold text-[#1E293B] text-[15px]">Daftar Projek</p>
@@ -82,11 +88,17 @@
                     <div class="flex items-center gap-2">
                         <input type="text" x-model="search" placeholder="Cari projek..." class="text-xs border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#0B3B82] w-48">
                         <select x-model="statusFilter" class="text-xs border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#0B3B82]">
-                            <option>Semua Status</option>
-                            <option>Active</option>
-                            <option>Testing</option>
-                            <option>Handover</option>
-                            <option>Completed</option>
+                            <option value="">Semua Status</option>
+                            <option value="draft">Draft</option>
+                            <option value="submitted">Diajukan</option>
+                            <option value="under review">Sedang Ditinjau</option>
+                            <option value="revision required">Perlu Revisi</option>
+                            <option value="approved">Disetujui</option>
+                            <option value="rejected">Ditolak</option>
+                            <option value="active">Aktif</option>
+                            <option value="testing">Pengujian</option>
+                            <option value="handover">Serah Terima</option>
+                            <option value="completed">Selesai</option>
                         </select>
                     </div>
                 </div>
@@ -107,12 +119,12 @@
                         <tbody class="divide-y divide-slate-50">
                             @forelse($projectsList as $p)
                             @php
-                                $statusKey = strtolower($p['status'] ?? 'other');
+                                $statusKey = strtolower(trim($p['status'] ?? 'other'));
                                 $badgeClass = $ss[$statusKey] ?? 'bg-slate-100 text-slate-600';
                                 $prog = (int) ($p['progress'] ?? 0);
                             @endphp
                             <tr class="hover:bg-slate-50/60 transition-colors"
-                                x-show="(statusFilter === 'Semua Status' || statusFilter.toLowerCase() === '{{ $statusKey }}') && (!search || '{{ strtolower(addslashes($p['title'] ?? '')) }}'.includes(search.toLowerCase()) || '{{ strtolower(addslashes($p['client_name'] ?? '')) }}'.includes(search.toLowerCase()))">
+                                x-show="(statusFilter === '' || statusFilter === '{{ $statusKey }}') && (!search || '{{ strtolower(addslashes($p['title'] ?? '')) }}'.includes(search.toLowerCase()) || '{{ strtolower(addslashes($p['client_name'] ?? '')) }}'.includes(search.toLowerCase()))">
                                 <td class="px-6 py-3.5">
                                     <a href="{{ route('pengurus-tefa.projek.detail', $p['id']) }}" class="font-semibold text-[#1E293B] hover:text-[#0B3B82] text-[13px] leading-tight block transition-colors">
                                         {{ $p['title'] }}
@@ -122,7 +134,7 @@
                                 <td class="px-3 py-3.5 text-[12px] text-slate-600">{{ $p['client_name'] ?? '—' }}</td>
                                 <td class="px-3 py-3.5 text-[12px] text-slate-600 font-medium">{{ $p['pm_name'] ?? '—' }}</td>
                                 <td class="px-3 py-3.5"><span class="text-[12px] font-semibold text-[#0B3B82]">{{ $p['student_count'] ?? 0 }} mhs</span></td>
-                                <td class="px-3 py-3.5"><span class="text-[11px] font-semibold px-2.5 py-1 rounded-full {{ $badgeClass }}">{{ $p['status'] }}</span></td>
+                                <td class="px-3 py-3.5"><span class="text-[11px] font-semibold px-2.5 py-1 rounded-full {{ $badgeClass }}">{{ \App\Support\StatusLabel::label($p['status'] ?? '-') }}</span></td>
                                 <td class="px-3 py-3.5 w-32">
                                     <div class="flex items-center gap-2">
                                         <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">

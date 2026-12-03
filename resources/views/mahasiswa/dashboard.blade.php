@@ -63,7 +63,7 @@
 
         $studentStats = [
             ['label' => 'Project Aktif',     'value' => $activeProjects,    'sub' => 'Dalam Pengerjaan', 'color' => '#0B3B82', 'icon' => 'play'],
-            ['label' => 'Menunggu Review',   'value' => $pendingTasks,      'sub' => 'Perlu Review',     'color' => '#F59E0B', 'icon' => 'clock-file'],
+            ['label' => 'Menunggu Peninjauan', 'value' => $pendingTasks,    'sub' => 'Perlu Ditinjau',   'color' => '#F59E0B', 'icon' => 'clock-file'],
             ['label' => 'Project Selesai',   'value' => $completedProjects, 'sub' => 'Siap Produksi',    'color' => '#16A34A', 'icon' => 'check'],
             ['label' => 'Deadline Terdekat', 'value' => $deadlineText,      'sub' => $deadlineSub,       'color' => $deadlineColor, 'icon' => 'calendar'],
         ];
@@ -114,7 +114,7 @@
                             <td class="py-4 px-6">
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold {{ $isCompleted ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700' }}">
                                     <span class="w-1.5 h-1.5 rounded-full {{ $isCompleted ? 'bg-emerald-600' : 'bg-blue-600' }}"></span>
-                                    {{ $status }}
+                                    {{ \App\Support\StatusLabel::label($status) }}
                                 </span>
                             </td>
                             <td class="py-4 px-6">
@@ -145,7 +145,7 @@
             <div class="flex items-center gap-2.5">
                 <h2 class="text-lg font-bold text-slate-900 tracking-tight">Deadline Mendatang</h2>
                 <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[10px] font-extrabold tracking-wider border border-rose-100">
-                    URGENT
+                    MENDESAK
                 </span>
             </div>
             <a href="{{ route('mahasiswa.task') }}" class="text-sm font-semibold text-[#2563EB] hover:text-blue-700 inline-flex items-center gap-1.5 transition">

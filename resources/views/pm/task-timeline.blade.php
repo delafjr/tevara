@@ -21,37 +21,37 @@
 
     $statusMeta = function (string $status): array {
         return match (strtoupper($status)) {
-            'TODO'        => ['label' => 'Todo',        'dot' => 'bg-slate-400',   'pill' => 'bg-slate-100 text-slate-600'],
-            'IN_PROGRESS' => ['label' => 'In Progress', 'dot' => 'bg-[#0B3B82]',  'pill' => 'bg-[#EFF6FF] text-[#0B3B82]'],
-            'TESTING'     => ['label' => 'Testing',     'dot' => 'bg-[#F59E0B]',  'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
-            'DONE'        => ['label' => 'Done',        'dot' => 'bg-[#16A34A]',  'pill' => 'bg-[#DCFCE7] text-[#16A34A]'],
-            default       => ['label' => ucfirst(strtolower($status ?: '—')), 'dot' => 'bg-slate-400', 'pill' => 'bg-slate-100 text-slate-600'],
+            'TODO'        => ['label' => 'Belum Dikerjakan', 'dot' => 'bg-slate-400',   'pill' => 'bg-slate-100 text-slate-600'],
+            'IN_PROGRESS' => ['label' => 'Sedang Dikerjakan', 'dot' => 'bg-[#0B3B82]',  'pill' => 'bg-[#EFF6FF] text-[#0B3B82]'],
+            'TESTING'     => ['label' => 'Pengujian',         'dot' => 'bg-[#F59E0B]',  'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
+            'DONE'        => ['label' => 'Selesai',           'dot' => 'bg-[#16A34A]',  'pill' => 'bg-[#DCFCE7] text-[#16A34A]'],
+            default       => ['label' => \App\Support\StatusLabel::label($status), 'dot' => 'bg-slate-400', 'pill' => 'bg-slate-100 text-slate-600'],
         };
     };
 
     $pmStatusMeta = function (?string $pmStatus): array {
         return match (strtoupper((string) $pmStatus)) {
-            'APPROVED'           => ['label' => 'Approved',          'pill' => 'bg-[#DCFCE7] text-[#16A34A]'],
-            'NEEDS_IMPROVEMENT'  => ['label' => 'Perlu Perbaikan',   'pill' => 'bg-[#FEE2E2] text-[#B91C1C]'],
-            'PENDING'            => ['label' => 'Menunggu Review',   'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
-            default              => ['label' => 'Belum Direview',    'pill' => 'bg-slate-100 text-slate-500'],
+            'APPROVED'           => ['label' => 'Disetujui',            'pill' => 'bg-[#DCFCE7] text-[#16A34A]'],
+            'NEEDS_IMPROVEMENT'  => ['label' => 'Perlu Perbaikan',       'pill' => 'bg-[#FEE2E2] text-[#B91C1C]'],
+            'PENDING'            => ['label' => 'Menunggu Peninjauan',   'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
+            default              => ['label' => 'Belum Ditinjau',        'pill' => 'bg-slate-100 text-slate-500'],
         };
     };
 
     $priorityMeta = function (?string $priority): array {
         return match (strtoupper((string) $priority)) {
-            'CRITICAL' => ['label' => 'Critical', 'pill' => 'bg-[#FEE2E2] text-[#B91C1C]'],
-            'HIGH'     => ['label' => 'High',     'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
-            'LOW'      => ['label' => 'Low',      'pill' => 'bg-slate-100 text-slate-500'],
-            default    => ['label' => 'Medium',   'pill' => 'bg-[#EFF6FF] text-[#0B3B82]'],
+            'CRITICAL' => ['label' => 'Kritis',  'pill' => 'bg-[#FEE2E2] text-[#B91C1C]'],
+            'HIGH'     => ['label' => 'Tinggi',  'pill' => 'bg-[#FEF3C7] text-[#B45309]'],
+            'LOW'      => ['label' => 'Rendah',  'pill' => 'bg-slate-100 text-slate-500'],
+            default    => ['label' => 'Sedang',  'pill' => 'bg-[#EFF6FF] text-[#0B3B82]'],
         };
     };
 
     $columns = [
-        ['key' => 'TODO',        'label' => 'Todo',                'dot' => 'bg-slate-400',  'text' => 'text-slate-500',  'badge' => 'bg-slate-100 text-slate-500'],
-        ['key' => 'IN_PROGRESS', 'label' => 'In Progress',         'dot' => 'bg-[#0B3B82]', 'text' => 'text-[#0B3B82]', 'badge' => 'bg-[#EFF6FF] text-[#0B3B82]'],
-        ['key' => 'TESTING',     'label' => 'Testing & Review',    'dot' => 'bg-[#F59E0B]', 'text' => 'text-[#B45309]', 'badge' => 'bg-[#FEF3C7] text-[#B45309]'],
-        ['key' => 'DONE',        'label' => 'Done',                'dot' => 'bg-[#16A34A]', 'text' => 'text-[#16A34A]', 'badge' => 'bg-[#DCFCE7] text-[#16A34A]'],
+        ['key' => 'TODO',        'label' => 'Belum Dikerjakan',   'dot' => 'bg-slate-400',  'text' => 'text-slate-500',  'badge' => 'bg-slate-100 text-slate-500'],
+        ['key' => 'IN_PROGRESS', 'label' => 'Sedang Dikerjakan',   'dot' => 'bg-[#0B3B82]', 'text' => 'text-[#0B3B82]', 'badge' => 'bg-[#EFF6FF] text-[#0B3B82]'],
+        ['key' => 'TESTING',     'label' => 'Pengujian & Peninjauan', 'dot' => 'bg-[#F59E0B]', 'text' => 'text-[#B45309]', 'badge' => 'bg-[#FEF3C7] text-[#B45309]'],
+        ['key' => 'DONE',        'label' => 'Selesai',             'dot' => 'bg-[#16A34A]', 'text' => 'text-[#16A34A]', 'badge' => 'bg-[#DCFCE7] text-[#16A34A]'],
     ];
 
     $usingDemoData = false;
@@ -129,6 +129,15 @@
                 const d = new Date(value);
                 if (isNaN(d.getTime())) return value;
                 return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            },
+            statusLabel(value) {
+                const labels = {
+                    TODO: 'Belum Dikerjakan',
+                    IN_PROGRESS: 'Sedang Dikerjakan',
+                    TESTING: 'Pengujian',
+                    DONE: 'Selesai',
+                };
+                return labels[String(value || '').toUpperCase()] || (value || '—');
             },
             getProofUrl() {
                 const attach = this.selectedTask?.report_attachment_url;
@@ -261,7 +270,7 @@
                     <span>·</span>
                     <span class="flex items-center gap-1">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#FFB800]"></span>
-                        Status: {{ $proposal['status'] ?? '—' }}
+                        Status: {{ \App\Support\StatusLabel::label($proposal['status'] ?? null) }}
                     </span>
                     @if(!empty($proposal['repository_url']))
                         <span>·</span>
@@ -322,7 +331,7 @@
                            class="block rounded-lg px-2.5 py-2 hover:bg-[#F8FAFC] transition-colors {{ (string) ($project['id'] ?? '') === (string) $currentProposalId ? 'bg-[#EAF3FF]' : '' }}">
                             <p class="text-xs font-semibold text-[#1E293B] leading-snug truncate">{{ $project['title'] ?? '—' }}</p>
                             <p class="text-[10px] text-slate-400 mt-0.5 truncate">
-                                {{ $project['client_name'] ?? '—' }} · {{ $project['status'] ?? '—' }} · {{ (int) ($project['progress'] ?? 0) }}%
+                                {{ $project['client_name'] ?? '—' }} · {{ \App\Support\StatusLabel::label($project['status'] ?? null) }} · {{ (int) ($project['progress'] ?? 0) }}%
                             </p>
                         </a>
                     @endforeach
@@ -333,7 +342,7 @@
         {{-- ── 3. STAT CARDS ── --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <x-stat-card label="Total Task" :value="$summary['total'] ?? count($tasks)" sub="Task pada proyek ini" color="#0B3B82" icon="folder" />
-            <x-stat-card label="Perlu Review" :value="$summary['pending_review'] ?? $groupedTasks->get('TESTING', collect())->count()" sub="Menunggu review PM" color="#F59E0B" icon="clock-file" />
+            <x-stat-card label="Perlu Peninjauan" :value="$summary['pending_review'] ?? $groupedTasks->get('TESTING', collect())->count()" sub="Menunggu peninjauan PM" color="#F59E0B" icon="clock-file" />
             <x-stat-card label="Sedang Berjalan" :value="$groupedTasks->get('IN_PROGRESS', collect())->count() + $groupedTasks->get('TESTING', collect())->count()" sub="Aktif dikerjakan tim" color="#6366F1" icon="play" />
             <x-stat-card label="Task Selesai" :value="$groupedTasks->get('DONE', collect())->count()" sub="Telah disetujui PM" color="#16A34A" icon="check" />
         </div>
@@ -459,7 +468,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
                             </svg>
-                            Direview: <strong class="text-slate-600" x-text="formatDate(selectedTask?.pm_reviewed_at)"></strong>
+                            Ditinjau: <strong class="text-slate-600" x-text="formatDate(selectedTask?.pm_reviewed_at)"></strong>
                         </span>
                     </div>
                 </div>
@@ -491,7 +500,7 @@
                             <p class="text-xl font-extrabold text-[#0B254A]" x-text="(selectedTask?.progress_percentage ?? 0) + '%'"></p>
                         </div>
                         <div class="text-right">
-                            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#0B3B82] inline-block mb-1" x-text="selectedTask?.status ?? '—'"></span>
+                            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#0B3B82] inline-block mb-1" x-text="statusLabel(selectedTask?.status)"></span>
                             <p class="text-[10px] text-slate-400 font-medium">Bobot: <strong class="text-[#0B3B82] font-bold">{{ $taskWeight }}%</strong> dari proyek</p>
                         </div>
                     </div>
@@ -666,7 +675,7 @@
 
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
-                                <label for="pm-note" class="text-xs font-bold text-[#0B254A]">Catatan Review &amp; Arahan PM:</label>
+                                <label for="pm-note" class="text-xs font-bold text-[#0B254A]">Catatan Peninjauan &amp; Arahan PM:</label>
                                 <span class="text-[10px] text-slate-400">Maks. 500 karakter</span>
                             </div>
                             <textarea
@@ -734,10 +743,10 @@
                         </label>
                         <label class="block text-xs font-bold text-slate-600">Prioritas
                             <select name="priority" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-[#2563EB] focus:outline-none">
-                                <option value="LOW">Low</option>
-                                <option value="MEDIUM" selected>Medium</option>
-                                <option value="HIGH">High</option>
-                                <option value="CRITICAL">Critical</option>
+                                <option value="LOW">Rendah</option>
+                                <option value="MEDIUM" selected>Sedang</option>
+                                <option value="HIGH">Tinggi</option>
+                                <option value="CRITICAL">Kritis</option>
                             </select>
                         </label>
                     </div>

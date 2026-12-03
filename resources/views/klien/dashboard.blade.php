@@ -27,47 +27,37 @@
     // Warna pill status & progress bar konsisten dengan sistem Tevara
     $getStatusBadge = function (string $status): array {
         $s = strtolower($status);
-        // default colors and label
         $pill = 'bg-slate-100 text-slate-600';
         $bar = 'bg-[#0B3B82]';
-        $label = ucfirst($status);
 
         if (str_contains($s, 'revision') || str_contains($s, 'improvement')) {
             $pill = 'bg-[#FEF3C7] text-amber-800 border border-amber-300 font-bold';
             $bar = 'bg-amber-500';
-            $label = 'Improvement (Revisi)';
         } elseif (str_contains($s, 'reject') || str_contains($s, 'cancel') || str_contains($s, 'batal') || str_contains($s, 'tolak')) {
             $pill = 'bg-[#FFE4E6] text-[#E11D48]';
             $bar = 'bg-[#E11D48]';
-            $label = 'Ditolak';
         } elseif (str_contains($s, 'review') || str_contains($s, 'pending') || str_contains($s, 'menunggu') || str_contains($s, 'draft') || str_contains($s, 'proposal')) {
             $pill = 'bg-[#FEF3C7] text-[#D97706]';
             $bar = 'bg-[#D97706]';
-            $label = 'Review';
         } elseif (str_contains($s, 'complete') || str_contains($s, 'selesai') || $s === 'done') {
             $pill = 'bg-[#DCFCE7] text-[#16A34A]';
             $bar = 'bg-[#16A34A]';
-            $label = 'Selesai';
         } elseif (str_contains($s, 'active') || str_contains($s, 'progress') || str_contains($s, 'berjalan')) {
             $pill = 'bg-[#EFF6FF] text-[#0B3B82]';
             $bar = 'bg-[#0B3B82]';
-            $label = 'Berjalan';
         } elseif (str_contains($s, 'draft')) {
             $pill = 'bg-slate-100 text-slate-600';
             $bar = 'bg-[#0B3B82]';
-            $label = 'Draft';
         } elseif (str_contains($s, 'testing') || str_contains($s, 'uji')) {
             $pill = 'bg-[#FEF3C7] text-[#D97706]';
             $bar = 'bg-[#D97706]';
-            $label = 'Pengujian';
         } elseif (str_contains($s, 'handover') || str_contains($s, 'serah')) {
             $pill = 'bg-[#DCFCE7] text-[#16A34A]';
             $bar = 'bg-[#16A34A]';
-            $label = 'Serah Terima';
         }
 
         return [
-            'label' => $label,
+            'label' => \App\Support\StatusLabel::label($status),
             'pill' => $pill,
             'bar' => $bar,
         ];
@@ -182,7 +172,7 @@
             ['label' => 'Total Proyek',         'value' => $totalProjects,     'sub' => 'Inisiatif Terdaftar', 'color' => '#0B3B82', 'icon' => 'folder'],
             ['label' => 'Proyek Berjalan',      'value' => $activeProjects,    'sub' => 'Dalam Pengerjaan',    'color' => '#6366F1', 'icon' => 'play'],
             ['label' => 'Proyek Selesai',       'value' => $completedProjects, 'sub' => 'Siap Produksi',       'color' => '#16A34A', 'icon' => 'check'],
-            ['label' => 'Menunggu Persetujuan', 'value' => $waitingReview,     'sub' => 'Perlu Review',        'color' => '#F59E0B', 'icon' => 'clock-file'],
+            ['label' => 'Menunggu Persetujuan', 'value' => $waitingReview,     'sub' => 'Perlu Ditinjau',      'color' => '#F59E0B', 'icon' => 'clock-file'],
         ];
         @endphp
 
@@ -424,7 +414,7 @@
                             <div class="flex items-center justify-between text-xs mb-2">
                                 <div class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-[#0B3B82] flex-shrink-0"></span>
-                                    <span class="font-semibold text-[#1E293B]">Berjalan</span>
+                                    <span class="font-semibold text-[#1E293B]">Aktif</span>
                                 </div>
                                 <span class="font-bold text-[#1E293B]">{{ $activeProjects }}</span>
                             </div>

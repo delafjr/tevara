@@ -61,10 +61,10 @@
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Sesi terbaru · {{ !empty($uat['session_date']) ? \Carbon\Carbon::parse($uat['session_date'])->translatedFormat('d M Y') : 'Tanggal tidak tersedia' }}</p>
-                        <h2 class="mt-1 text-lg font-bold text-slate-900">Hasil: {{ ['PASSED' => 'Sesuai', 'PARTIAL' => 'Sebagian sesuai', 'FAILED' => 'Perlu perbaikan'][$uat['overall_result'] ?? ''] ?? 'Belum dinilai' }}</h2>
+                        <h2 class="mt-1 text-lg font-bold text-slate-900">Hasil: {{ !empty($uat['overall_result']) ? \App\Support\StatusLabel::label($uat['overall_result']) : 'Belum Dinilai' }}</h2>
                     </div>
                     <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">
-                        {{ ['PENDING_REVIEW' => 'Menunggu pemeriksaan', 'NEEDS_IMPROVEMENT' => 'Perlu perbaikan', 'READY_FOR_RETEST' => 'Siap diuji ulang', 'APPROVED' => 'Disetujui'][$reviewStatus] ?? 'Dalam proses' }}
+                        {{ $reviewStatus ? \App\Support\StatusLabel::label($reviewStatus) : 'Dalam Proses' }}
                     </span>
                 </div>
 
@@ -95,9 +95,9 @@
                             <tbody class="divide-y divide-slate-100 bg-white">
                                 @php
                                     $resultMap = [
-                                        'PASSED'    => ['label' => 'Sesuai', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-                                        'FAILED'    => ['label' => 'Belum sesuai', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
-                                        'BUG_FOUND' => ['label' => 'Ada kendala', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                                        'PASSED'    => ['label' => 'Lulus', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                                        'FAILED'    => ['label' => 'Tidak Lulus', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                                        'BUG_FOUND' => ['label' => 'Ada Masalah', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
                                     ];
                                 @endphp
                                 @foreach($items as $index => $item)
@@ -233,8 +233,8 @@
                     <ol class="mt-3 space-y-2 text-sm text-slate-600">
                         @foreach($history as $session)
                             @php
-                                $histResult = ['PASSED' => 'Sesuai', 'PARTIAL' => 'Sebagian sesuai', 'FAILED' => 'Perlu perbaikan'][$session['overall_result'] ?? ''] ?? ($session['overall_result'] ?? '—');
-                                $histStatus = ['PENDING_REVIEW' => 'Menunggu pemeriksaan', 'NEEDS_IMPROVEMENT' => 'Perlu perbaikan', 'READY_FOR_RETEST' => 'Siap diuji ulang', 'APPROVED' => 'Disetujui'][$session['review_status'] ?? ''] ?? ($session['review_status'] ?? '—');
+                                $histResult = \App\Support\StatusLabel::label($session['overall_result'] ?? null);
+                                $histStatus = \App\Support\StatusLabel::label($session['review_status'] ?? null);
                             @endphp
                             <li>Sesi {{ $session['id'] }} · {{ !empty($session['session_date']) ? \Carbon\Carbon::parse($session['session_date'])->translatedFormat('d M Y') : '—' }} · {{ $histResult }} · {{ $histStatus }}</li>
                         @endforeach

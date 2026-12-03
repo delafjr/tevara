@@ -88,22 +88,7 @@
     }
 
     // Label status dalam bahasa Indonesia.
-    $statusId = function (string $status): string {
-        $s = strtolower(trim($status));
-
-        return match ($s) {
-            'active', 'berjalan', 'in progress' => 'Berjalan',
-            'testing', 'uji', 'pengujian' => 'Pengujian',
-            'completed', 'selesai', 'done' => 'Selesai',
-            'handover', 'serah terima' => 'Serah Terima',
-            'rejected', 'ditolak' => 'Ditolak',
-            'cancelled', 'dibatalkan' => 'Dibatalkan',
-            'proposal', 'pengajuan' => 'Pengajuan',
-            'review', 'ditinjau' => 'Ditinjau',
-            'maintenance', 'pemeliharaan' => 'Pemeliharaan',
-            default => ucfirst(str_replace('_', ' ', $s)),
-        };
-    };
+    $statusId = fn (string $status): string => \App\Support\StatusLabel::label($status);
 
     $statusColors = [
         'active' => '#0B3B82',

@@ -110,9 +110,9 @@
                 {{-- Sedang Fase Testing --}}
                 <div class="bg-white rounded-2xl border border-slate-100 shadow-2xs p-5 flex items-center justify-between">
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Fase Testing</p>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Fase Pengujian</p>
                         <p class="text-2xl font-bold text-amber-600 mt-1">{{ $stats['testing'] }}</p>
-                        <p class="text-[11px] text-amber-600/80 mt-0.5">Status id 8 (Siap UAT)</p>
+                        <p class="text-[11px] text-amber-600/80 mt-0.5">Siap diuji Klien</p>
                     </div>
                     <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -175,7 +175,7 @@
                         <select x-model="filterStatus"
                                 class="text-xs border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-[#0B3B82] bg-slate-50/50 font-medium text-slate-700">
                             <option value="all">Semua Status</option>
-                            <option value="testing">Fase Testing (id=8)</option>
+                            <option value="testing">Fase Pengujian</option>
                             <option value="has_uat">Sudah Memiliki Sesi UAT</option>
                             <option value="waiting_uat">Belum Ada Sesi UAT</option>
                             <option value="signed">UAT Disahkan (Sign-off)</option>
@@ -272,22 +272,22 @@
                                         @if($isTesting)
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                                                Testing
+                                                Pengujian
                                             </span>
                                         @elseif($isHandover)
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                                                Handover
+                                                Serah Terima
                                             </span>
                                         @elseif($isCompleted)
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                                Completed
+                                                Selesai
                                             </span>
                                         @elseif(in_array(strtolower(trim($statusName)), ['active', 'berjalan']))
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                                Active
+                                                Aktif
                                             </span>
                                         @elseif(in_array(strtolower(trim($statusName)), ['approved', 'siap diuji']))
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#0B3B82] border border-blue-200">
@@ -296,7 +296,7 @@
                                             </span>
                                         @else
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                                                {{ $statusName }}
+                                                {{ \App\Support\StatusLabel::label($statusName) }}
                                             </span>
                                         @endif
                                     </td>
@@ -320,7 +320,7 @@
                                                     Perbaikan
                                                 </span>
                                             @else
-                                                <span class="text-xs text-slate-500">{{ $overallResult }}</span>
+                                                <span class="text-xs text-slate-500">{{ \App\Support\StatusLabel::label($overallResult) }}</span>
                                             @endif
                                             @if($sessionDate)
                                                 <p class="text-[10px] text-slate-400 mt-0.5">{{ \Carbon\Carbon::parse($sessionDate)->translatedFormat('d M Y') }}</p>
@@ -391,23 +391,23 @@
                                                 {{-- Belum fase Testing & Progress 100% --}}
                                                 <button type="button"
                                                         @click="openTestingConfirm({{ $pId }}, '{{ addslashes($title) }}')"
-                                                        title="Tandai proyek masuk fase Testing agar formulir UAT dapat diisi klien"
+                                                        title="Tandai proyek masuk fase Pengujian agar formulir UAT dapat diisi klien"
                                                         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition shadow-2xs cursor-pointer">
                                                     <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
                                                     </svg>
-                                                    <span>Tandai Testing</span>
+                                                    <span>Tandai Pengujian</span>
                                                 </button>
                                             @else
                                                 {{-- Progress di bawah 100% - Tombol dinonaktifkan sesuai aturan Poin 1 --}}
                                                 <button type="button"
                                                         disabled
-                                                        title="Proyek belum dapat ditandai Testing karena progres pengerjaan belum 100% (saat ini {{ $taskProgress }}%)"
+                                                        title="Proyek belum dapat ditandai Pengujian karena progres pengerjaan belum 100% (saat ini {{ $taskProgress }}%)"
                                                         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-75">
                                                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
                                                     </svg>
-                                                    <span>Tandai Testing ({{ $taskProgress }}%)</span>
+                                                    <span>Tandai Pengujian ({{ $taskProgress }}%)</span>
                                                 </button>
                                             @endif
                                         </div>
@@ -449,12 +449,12 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Tandai Fase Testing (UAT)</h3>
+                    <h3 class="text-base font-bold text-slate-900">Tandai Fase Pengujian (UAT)</h3>
                 </div>
             </div>
 
             <p class="text-xs text-slate-600 leading-relaxed">
-                Apakah Anda yakin ingin menandai proyek <strong class="text-slate-900" x-text="selectedProposalTitle"></strong> siap diuji Klien? Setelah status menjadi Testing, Klien dapat mengisi hasil UAT dari halaman proyek.
+                Apakah Anda yakin ingin menandai proyek <strong class="text-slate-900" x-text="selectedProposalTitle"></strong> siap diuji Klien? Setelah status menjadi Pengujian, Klien dapat mengisi hasil UAT dari halaman proyek.
             </p>
 
             <form :action="'/pengurus-tefa/proposals/' + selectedProposalId + '/status/testing'" method="POST" class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-3">
@@ -468,7 +468,7 @@
                         name="next"
                         value="stay"
                         class="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold transition cursor-pointer">
-                    Ya, Tandai Testing
+                    Ya, Tandai Pengujian
                 </button>
                 <button type="submit"
                         name="next"

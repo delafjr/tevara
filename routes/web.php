@@ -454,7 +454,7 @@ Route::middleware('auth.api')->group(function () {
                                 $canDownload = false;
 
                                 if ($status === 'VERIFIED') {
-                                    $statusLabel = 'VERIFIED (Lunas)';
+                                    $statusLabel = 'TERVERIFIKASI (Lunas)';
                                     $statusType = 'verified';
                                     $canUpload = false;
                                     $canDownload = true;
@@ -462,7 +462,7 @@ Route::middleware('auth.api')->group(function () {
                                         $totalPaid += $amount;
                                     }
                                 } elseif ($status === 'REJECTED') {
-                                    $statusLabel = 'DITOLAK (Upload Ulang)';
+                                    $statusLabel = 'DITOLAK (Unggah Ulang)';
                                     $statusType = 'rejected';
                                     $canUpload = true;
                                     $hasOpen = true;
@@ -577,19 +577,20 @@ Route::middleware('auth.api')->group(function () {
                 }
 
                 $rawProjects = $response->json('data') ?? $response->json();
-                $projects = array_values(array_filter($projects ?? [], function ($p) {
-                    $status = strtolower($p['status'] ?? '');
-                    $uatRes = strtolower($p['latest_uat_result'] ?? '');
-                    $isPassed = in_array($uatRes, ['passed', 'lulus']) || $status === 'completed' || !empty($p['bast_prepared']) || !empty($p['client_approved']);
-                    return $isPassed;
-                }));
-                if (!is_array($projects)) {
+                if (!is_array($rawProjects)) {
                     return view('klien.bast.index', [
                         'user' => session('user'),
                         'projects' => [],
                         'loadError' => 'Format daftar proyek dari server tidak valid.',
                     ]);
                 }
+
+                $projects = array_values(array_filter($rawProjects, function ($p) {
+                    $status = strtolower($p['status'] ?? '');
+                    $uatRes = strtolower($p['latest_uat_result'] ?? '');
+                    $isPassed = in_array($uatRes, ['passed', 'lulus']) || $status === 'completed' || !empty($p['bast_prepared']) || !empty($p['client_approved']);
+                    return $isPassed;
+                }));
 
                 return view('klien.bast.index', [
                     'user' => session('user'),

@@ -147,7 +147,7 @@
                 @foreach([
                     ['key'=>'semua',   'label'=>'Semua (' . $totalProjectCount . ')'],
                     ['key'=>'berjalan','label'=>'Berjalan (' . $runningProjectCount . ')'],
-                    ['key'=>'review',  'label'=>'Review / Testing (' . $reviewProjectCount . ')'],
+                    ['key'=>'review',  'label'=>'Peninjauan / Pengujian (' . $reviewProjectCount . ')'],
                     ['key'=>'proposal','label'=>'Proposal F. 02 (1)'],
                 ] as $tab)
                 <button
@@ -183,7 +183,7 @@
                             </span>
                             <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $st['bg'] }} {{ $st['text'] }}">
                                 <span class="w-1.5 h-1.5 rounded-full {{ $st['dot'] }} inline-block"></span>
-                                {{ $proj['status'] }}
+                                {{ \App\Support\StatusLabel::label($proj['status'] ?? null) }}
                             </span>
                         </div>
                         <div class="flex items-center gap-3 flex-shrink-0">

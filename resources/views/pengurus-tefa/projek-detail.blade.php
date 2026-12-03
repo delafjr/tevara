@@ -56,8 +56,20 @@
 
     $statusStyle = function (string $value): string {
         $s = strtolower($value);
+        if (str_contains($s, 'revision') || str_contains($s, 'improvement')) {
+            return 'bg-amber-50 text-amber-700 border-amber-200';
+        }
         if (str_contains($s, 'active') || str_contains($s, 'berjalan')) {
             return 'bg-blue-50 text-blue-700 border-blue-200';
+        }
+        if (str_contains($s, 'approved')) {
+            return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        }
+        if (str_contains($s, 'submitted') || str_contains($s, 'draft')) {
+            return 'bg-blue-50 text-blue-700 border-blue-200';
+        }
+        if (str_contains($s, 'review')) {
+            return 'bg-amber-50 text-amber-700 border-amber-200';
         }
         if (str_contains($s, 'testing')) {
             return 'bg-purple-50 text-purple-700 border-purple-200';
@@ -102,7 +114,7 @@
                             {{ $proposalCode }}
                         </span>
                         <span class="text-[11px] font-bold px-3 py-1.5 rounded-lg border {{ $statusStyle($status) }}">
-                            Status: {{ $status }}
+                            Status: {{ \App\Support\StatusLabel::label($status) }}
                         </span>
                     </div>
                 @endif
@@ -145,7 +157,7 @@
                                     {{ $category }}
                                 </span>
                                 <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full border {{ $statusStyle($status) }}">
-                                    {{ $status }}
+                                    {{ \App\Support\StatusLabel::label($status) }}
                                 </span>
                             </div>
                             <h1 class="text-2xl font-bold leading-snug text-[#1E293B] max-w-3xl">
@@ -346,13 +358,13 @@
                                     <div class="rounded-xl border border-slate-100 bg-[#F8FAFC] p-4">
                                         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hasil Keseluruhan</p>
                                         <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg border mt-1 {{ $resClass }}">
-                                            {{ $overallRes }}
+                                            {{ \App\Support\StatusLabel::label($overallRes) }}
                                         </span>
                                     </div>
                                     <div class="rounded-xl border border-slate-100 bg-[#F8FAFC] p-4">
-                                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status Review TeFa</p>
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status Pemeriksaan TeFa</p>
                                         <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg border mt-1 {{ $reviewClass }}">
-                                            {{ $reviewStat === 'NEEDS_IMPROVEMENT' ? 'Perlu Perbaikan' : ($reviewStat === 'APPROVED' ? 'Disetujui' : 'Menunggu Review') }}
+                                            {{ ['NEEDS_IMPROVEMENT' => 'Perlu Perbaikan', 'APPROVED' => 'Disetujui', 'READY_FOR_RETEST' => 'Siap Diuji Ulang', 'PENDING_REVIEW' => 'Menunggu Pemeriksaan'][$reviewStat] ?? \App\Support\StatusLabel::label($reviewStat) }}
                                         </span>
                                     </div>
                                 </div>
@@ -416,7 +428,7 @@
                                 <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
                                     <p class="text-xs font-semibold text-slate-500">Belum ada data sesi UAT yang tercatat.</p>
                                     <p class="text-[11px] text-slate-400 mt-1 max-w-md mx-auto">
-                                        Saat proyek masuk fase pengujian (Testing), Klien akan mengisi checklist UAT dan hasilnya ditampilkan di bagian ini.
+                                        Saat proyek masuk fase pengujian, Klien akan mengisi checklist UAT dan hasilnya ditampilkan di bagian ini.
                                     </p>
                                     @if ($statusLower === 'active')
                                         <form action="{{ route('pengurus-tefa.uat.status-testing', $proposalId) }}" method="POST" class="mt-4">
@@ -426,7 +438,7 @@
                                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"/>
                                                 </svg>
-                                                Tandai Siap Diuji (Testing)
+                                                Tandai Siap Diuji
                                             </button>
                                         </form>
                                     @endif
@@ -563,7 +575,7 @@
                             <div class="mt-4 space-y-3">
                                 <div class="flex items-center justify-between gap-4">
                                     <span class="text-xs text-slate-400">Status Projek</span>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border {{ $statusStyle($status) }}">{{ $status }}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border {{ $statusStyle($status) }}">{{ \App\Support\StatusLabel::label($status) }}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-4">
                                     <span class="text-xs text-slate-400">Kategori</span>
@@ -619,7 +631,7 @@
                                                 <p class="text-[11px] text-[#0B3B82] font-semibold mt-0.5">{{ $formatRupiah($pay['amount'] ?? 0) }}</p>
                                             </div>
                                             <span class="text-[10px] font-bold px-2 py-0.5 rounded {{ $payBadge }} uppercase">
-                                                {{ $pay['status'] ?? 'PENDING' }}
+                                                {{ \App\Support\StatusLabel::payment($pay['status'] ?? 'pending') }}
                                             </span>
                                         </div>
                                     @endforeach
